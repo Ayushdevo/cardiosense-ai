@@ -59,6 +59,19 @@ The selected ECG column must contain at least 400 finite numeric samples with
 some variation. Missing, infinite, text, and constant samples are rejected;
 removing gaps silently would change the waveform's sample timing.
 
+## HTTP API
+
+Submit the same header-bearing CSV accepted by the form:
+
+```bash
+curl -F 'file=@recording.csv' http://127.0.0.1:8000/api/analyze
+```
+
+A successful response contains `result`, `confidence` (percent for the returned
+class), `heart_rate` (BPM or null), `advice`, and `plot` (a PNG data URI).
+The endpoint returns JSON errors with HTTP 400 for an invalid recording, 413
+for a request over 10 MB, and 500 for an analysis failure.
+
 ## Development checks
 
 ```bash

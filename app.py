@@ -3,7 +3,6 @@ import os
 import io
 import base64
 import logging
-import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -337,16 +336,8 @@ def analyze():
             PAGE, error="Only CSV files are accepted."
         ), 400
 
-    temp_path = None
-
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="wb", suffix=".csv", delete=False
-        ) as temp:
-            temp_path = temp.name
-            uploaded.save(temp)
-
-        result = analyze_ecg(temp_path)
+        result = analyze_ecg(uploaded.stream)
         return render_template_string(PAGE, result=result)
 
     except ValueError as exc:
@@ -358,10 +349,6 @@ def analyze():
             PAGE,
             error="Analysis failed. Check the CSV format and server logs."
         ), 500
-
-    finally:
-        if temp_path and os.path.exists(temp_path):
-            os.remove(temp_path)
 
 
 @app.post("/api/analyze")
@@ -375,16 +362,8 @@ def analyze_api():
     if Path(uploaded.filename).suffix.lower() != ".csv":
         return jsonify({"error": "Only CSV files are accepted."}), 400
 
-    temp_path = None
-
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="wb", suffix=".csv", delete=False
-        ) as temp:
-            temp_path = temp.name
-            uploaded.save(temp)
-
-        result = analyze_ecg(temp_path)
+        result = analyze_ecg(uploaded.stream)
         return jsonify(result)
 
     except ValueError as exc:
@@ -393,10 +372,6 @@ def analyze_api():
     except Exception:
         logger.exception("ECG API request failed")
         return jsonify({"error": "ECG analysis failed."}), 500
-
-    finally:
-        if temp_path and os.path.exists(temp_path):
-            os.remove(temp_path)
 
 
 @app.errorhandler(413)

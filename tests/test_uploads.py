@@ -26,3 +26,14 @@ def test_normalized_lead_names_must_be_unambiguous():
 
 def test_zero_byte_upload_reports_empty_csv():
     assert app.preprocess(io.BytesIO(b"")) == (None, "The CSV file is empty.")
+
+
+@pytest.mark.parametrize("route", ["/analyze", "/api/analyze"])
+def test_routes_analyze_the_uploaded_stream(route, monkeypatch):
+    def analyze(stream):
+        assert stream.read().startswith(b"MLII")
+        return {"result": "Normal", "confidence": 70, "heart_rate": None}
+
+    monkeypatch.setattr(app, "analyze_ecg", analyze)
+    response = app.app.test_client().post(route, data={"file": (csv_file("MLII"), "ECG.CSV")})
+    assert response.status_code == 200

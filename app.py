@@ -56,10 +56,12 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB
 
 def preprocess(filepath):
     try:
+        # Latin-1 supports older exports; strip the UTF-8 BOM it would decode literally.
         data = pd.read_csv(filepath, encoding="latin1", skip_blank_lines=False)
 
         data.columns = (
             data.columns.astype(str)
+            .str.removeprefix("ï»¿")
             .str.replace("'", "", regex=False)
             .str.strip()
             .str.upper()

@@ -65,3 +65,13 @@ def test_missing_heart_rate_has_no_numeric_unit(monkeypatch):
 def test_analysis_responses_disable_storage(route):
     response = app.app.test_client().post(route)
     assert response.cache_control.no_store
+
+
+def test_internal_plot_error_is_not_reported_as_invalid_csv(monkeypatch):
+    def broken_plot(*args):
+        raise ValueError("private renderer detail")
+
+    monkeypatch.setattr(app, "render_ecg_plot", broken_plot)
+    response = app.app.test_client().post("/api/analyze", data={"file": (csv_file("MLII"), "ecg.csv")})
+    assert response.status_code == 500
+    assert b"private renderer detail" not in response.data

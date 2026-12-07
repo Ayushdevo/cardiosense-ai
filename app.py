@@ -187,7 +187,10 @@ def _analyze_ecg(filepath):
         if mean_rr > 0:
             heart_rate = int(round(60 / mean_rr))
 
-    plot = render_ecg_plot(signal, peaks, heart_rate)
+    try:
+        plot = render_ecg_plot(signal, peaks, heart_rate)
+    except ValueError as exc:
+        raise RuntimeError("ECG plot rendering failed") from exc
 
     analysis = {
         "result": result,

@@ -20,7 +20,7 @@ def prepare_signal(values, expected_length):
         raise ValueError("The model must declare a positive input length")
     try:
         signal = np.asarray(values, dtype=float)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError("ECG samples must be numeric and finite") from exc
     if signal.ndim != 1 or not np.isfinite(signal).all():
         raise ValueError("ECG samples must be numeric and finite, without missing values")

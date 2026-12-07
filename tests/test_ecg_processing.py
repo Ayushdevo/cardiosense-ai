@@ -45,3 +45,8 @@ def test_csv_with_missing_samples_is_rejected(tmp_path):
     result, error = app.preprocess(path)
     assert result is None
     assert "missing values" in error
+
+
+def test_unrepresentable_integer_samples_get_numeric_validation_error():
+    with pytest.raises(ValueError, match="numeric and finite"):
+        prepare_signal([1, 10**500], 2)

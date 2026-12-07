@@ -19,6 +19,8 @@ def prepare_signal(values, expected_length):
     if isinstance(expected_length, bool) or not isinstance(expected_length, Integral) or expected_length < 1:
         raise ValueError("The model must declare a positive input length")
     try:
+        if np.iscomplexobj(values):
+            raise ValueError("ECG samples must be real")
         signal = np.asarray(values, dtype=float)
     except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError("ECG samples must be numeric and finite") from exc

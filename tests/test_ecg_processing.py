@@ -50,3 +50,8 @@ def test_csv_with_missing_samples_is_rejected(tmp_path):
 def test_unrepresentable_integer_samples_get_numeric_validation_error():
     with pytest.raises(ValueError, match="numeric and finite"):
         prepare_signal([1, 10**500], 2)
+
+
+def test_complex_waveforms_are_not_silently_projected_to_real_samples():
+    with pytest.raises(ValueError, match="numeric and finite"):
+        prepare_signal(np.array([1+2j, 3+4j]), 2)

@@ -294,7 +294,7 @@ PAGE = """
       <h2>{{ result.result }}</h2>
       <p><strong>Model score:</strong> {{ result.confidence }}%</p>
       <p><strong>Estimated heart rate:</strong>
-        {{ result.heart_rate if result.heart_rate is not none else "N/A" }} BPM
+        {% if result.heart_rate is none %}Unavailable{% else %}{{ result.heart_rate }} BPM{% endif %}
       </p>
       <p>{{ result.advice }}</p>
       {% if result.plot %}

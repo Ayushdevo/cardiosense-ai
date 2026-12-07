@@ -37,3 +37,12 @@ def test_routes_analyze_the_uploaded_stream(route, monkeypatch):
     monkeypatch.setattr(app, "analyze_ecg", analyze)
     response = app.app.test_client().post(route, data={"file": (csv_file("MLII"), "ECG.CSV")})
     assert response.status_code == 200
+
+
+@pytest.mark.parametrize("route, is_json", [("/analyze", False), ("/api/analyze", True)])
+def test_oversize_upload_uses_requested_interface(monkeypatch, route, is_json):
+    monkeypatch.setitem(app.app.config, "MAX_CONTENT_LENGTH", 128)
+    response = app.app.test_client().post(route, data={"file": (csv_file("MLII"), "ecg.csv")})
+    assert response.status_code == 413
+    assert response.is_json == is_json
+    assert b"upload limit" in response.data

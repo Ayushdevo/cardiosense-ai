@@ -376,9 +376,10 @@ def analyze_api():
 
 @app.errorhandler(413)
 def file_too_large(_error):
-    return jsonify({
-        "error": "File exceeds the 10 MB upload limit."
-    }), 413
+    message = "File exceeds the 10 MB upload limit."
+    if request.path == "/analyze":
+        return render_template_string(PAGE, error=message), 413
+    return jsonify({"error": message}), 413
 
 
 # Local development only. Vercel imports `app` directly.

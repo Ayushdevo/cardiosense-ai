@@ -70,6 +70,9 @@ def preprocess(filepath):
         if data.empty or len(data.columns) == 0:
             return None, "The CSV file is empty."
 
+        if (data.columns == "MLII").sum() > 1:
+            return None, "Multiple columns match the MLII lead. Keep one ECG lead column."
+
         if "MLII" in data.columns:
             signal = data["MLII"].to_numpy()
         elif data.shape[1] >= 2:

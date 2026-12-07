@@ -16,3 +16,9 @@ def test_utf8_bom_preserves_first_column_lead_selection():
     upload = io.BytesIO(("\ufeffMLII,other\n" + "\n".join(rows)).encode())
     prepared, error = app.preprocess(upload)
     assert prepared is not None, error
+
+
+def test_normalized_lead_names_must_be_unambiguous():
+    data = io.BytesIO(b"mlii, MLII \n1,2\n")
+    _, error = app.preprocess(data)
+    assert "Multiple columns" in error

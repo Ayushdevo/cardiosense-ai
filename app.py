@@ -93,6 +93,8 @@ def preprocess(filepath):
 
         return prepared, None
 
+    except pd.errors.EmptyDataError:
+        return None, "The CSV file is empty."
     except (OSError, UnicodeError, pd.errors.ParserError) as exc:
         logger.warning("Unable to read ECG CSV: %s", exc)
         return None, "Unable to read ECG CSV."

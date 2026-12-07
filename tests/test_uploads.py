@@ -22,3 +22,7 @@ def test_normalized_lead_names_must_be_unambiguous():
     data = io.BytesIO(b"mlii, MLII \n1,2\n")
     _, error = app.preprocess(data)
     assert "Multiple columns" in error
+
+
+def test_zero_byte_upload_reports_empty_csv():
+    assert app.preprocess(io.BytesIO(b"")) == (None, "The CSV file is empty.")

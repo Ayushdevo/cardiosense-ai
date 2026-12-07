@@ -115,18 +115,18 @@ gunicorn --bind 0.0.0.0:$PORT --workers 1 --timeout 120 app:app
 2. Preprocessing:
 
    * Normalize signal
-   * Extract segment
+   * Use the first 400 normalized samples for the CNN
 3. CNN Model:
 
    * Predict Normal / Abnormal
 4. Signal Processing:
 
    * Detect peaks (SciPy)
-   * Compute heart rate
+   * Estimate heart rate from peak intervals across the upload, assuming 360 samples per second. Recordings at other rates produce a mis-scaled BPM estimate.
 5. Output:
 
    * Prediction + Confidence
-   * ECG waveform graph
+   * ECG waveform graph of the first 500 samples
 
 ---
 

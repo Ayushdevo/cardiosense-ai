@@ -59,3 +59,9 @@ def test_missing_heart_rate_has_no_numeric_unit(monkeypatch):
     response = app.app.test_client().post("/analyze", data={"file": (csv_file("MLII"), "ecg.csv")})
     assert b"Unavailable" in response.data
     assert b"N/A BPM" not in response.data
+
+
+@pytest.mark.parametrize("route", ["/analyze", "/api/analyze"])
+def test_analysis_responses_disable_storage(route):
+    response = app.app.test_client().post(route)
+    assert response.cache_control.no_store

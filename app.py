@@ -279,7 +279,9 @@ PAGE = """
   </p>
 
   <form action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
-    <input type="file" name="file" accept=".csv,text/csv" required>
+    <label for="ecg-file">ECG recording (CSV)</label>
+    <p id="upload-help">Choose a CSV with a header and at least {{ model_samples }} numeric samples. Maximum request size: 10 MB.</p>
+    <input id="ecg-file" aria-describedby="upload-help" type="file" name="file" accept=".csv,text/csv" required>
     <button type="submit">🔍 Analyze ECG</button>
   </form>
 
@@ -310,6 +312,11 @@ PAGE = """
 </body>
 </html>
 """
+
+
+@app.context_processor
+def upload_requirements():
+    return {"model_samples": model.input_shape[1]}
 
 
 @app.get("/")

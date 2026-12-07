@@ -46,3 +46,9 @@ def test_oversize_upload_uses_requested_interface(monkeypatch, route, is_json):
     assert response.status_code == 413
     assert response.is_json == is_json
     assert b"upload limit" in response.data
+
+
+def test_form_advertises_the_loaded_models_sample_requirement():
+    response = app.app.test_client().get("/")
+    assert f"at least {app.model.input_shape[1]} numeric samples".encode() in response.data
+    assert b'for="ecg-file"' in response.data

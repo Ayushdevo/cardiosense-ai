@@ -86,10 +86,10 @@ Build Command:
 pip install -r requirements.txt
 ```
 
-Start Command:
+Start Command (one worker keeps a single copy of the CNN in memory):
 
 ```
-python app.py
+gunicorn --bind 0.0.0.0:$PORT --workers 1 --timeout 120 app:app
 ```
 
 5. Deploy

@@ -303,7 +303,10 @@ def health():
 
 @app.post("/analyze")
 def analyze():
-    uploaded = request.files.get("file")
+    uploaded = request.files.getlist("file")
+    if len(uploaded) > 1:
+        return render_template_string(PAGE, error="Upload one ECG recording at a time."), 400
+    uploaded = next(iter(uploaded), None)
 
     if uploaded is None or not uploaded.filename:
         return render_template_string(
@@ -333,7 +336,10 @@ def analyze():
 @app.post("/api/analyze")
 def analyze_api():
     """JSON API endpoint for clients that submit multipart form data."""
-    uploaded = request.files.get("file")
+    uploaded = request.files.getlist("file")
+    if len(uploaded) > 1:
+        return jsonify({"error": "Upload one ECG recording at a time."}), 400
+    uploaded = next(iter(uploaded), None)
 
     if uploaded is None or not uploaded.filename:
         return jsonify({"error": "No CSV file uploaded."}), 400

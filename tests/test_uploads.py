@@ -75,3 +75,17 @@ def test_internal_plot_error_is_not_reported_as_invalid_csv(monkeypatch):
     response = app.app.test_client().post("/api/analyze", data={"file": (csv_file("MLII"), "ecg.csv")})
     assert response.status_code == 500
     assert b"private renderer detail" not in response.data
+
+
+@pytest.mark.parametrize("route", ["/analyze", "/api/analyze"])
+def test_multiple_uploads_are_rejected_instead_of_discarding_one(route, monkeypatch):
+    def unexpected_analysis(_):
+        pytest.fail("Ambiguous uploads must not reach analysis")
+
+    monkeypatch.setattr(app, "analyze_ecg", unexpected_analysis)
+    response = app.app.test_client().post(
+        route,
+        data={"file": [(csv_file("MLII"), "first.csv"), (csv_file("MLII"), "second.csv")]},
+    )
+    assert response.status_code == 400
+    assert b"Upload one ECG recording at a time" in response.data

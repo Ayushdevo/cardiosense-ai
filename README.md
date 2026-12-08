@@ -57,14 +57,26 @@ http://127.0.0.1:8000/
 
 The selected ECG column must contain at least 400 finite numeric samples with
 some variation. Missing, infinite, text, and constant samples are rejected;
-removing gaps silently would change the waveform's sample timing.
+removing gaps silently would change the waveform's sample timing. Use one
+file per request, with the same number of fields on every row.
+
+## Try a synthetic recording
+
+Generate a demo without using any personal ECG data:
+
+```bash
+python scripts/generate_demo_csv.py demo.csv
+```
+
+Upload `demo.csv` in the browser or use the API below. This waveform only
+exercises the upload workflow; its model result is not clinically meaningful.
 
 ## HTTP API
 
 Submit the same header-bearing CSV accepted by the form:
 
 ```bash
-curl -F 'file=@recording.csv' http://127.0.0.1:8000/api/analyze
+curl -F 'file=@demo.csv' http://127.0.0.1:8000/api/analyze
 ```
 
 A successful response contains `result`, `confidence` (percent for the returned

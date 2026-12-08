@@ -6,12 +6,12 @@ import logging
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 
 from flask import Flask, request, jsonify, render_template_string
 from scipy.signal import find_peaks
 from PIL import Image
 
+from ecg_csv import read_samples
 from ecg_processing import binary_probability, prepare_signal
 from ecg_plot import render_ecg_plot
 
@@ -55,46 +55,8 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB
 
 def preprocess(filepath):
     try:
-        # Latin-1 supports older exports; strip the UTF-8 BOM it would decode literally.
-        data = pd.read_csv(filepath, encoding="latin1", skip_blank_lines=False)
-
-        data.columns = (
-            data.columns.astype(str)
-            .str.removeprefix("ï»¿")
-            .str.replace("'", "", regex=False)
-            .str.strip()
-            .str.upper()
-        )
-
-        if data.empty or len(data.columns) == 0:
-            return None, "The CSV file is empty."
-
-        if (data.columns == "MLII").sum() > 1:
-            return None, "Multiple columns match the MLII lead. Keep one ECG lead column."
-
-        if "MLII" in data.columns:
-            signal = data["MLII"].to_numpy()
-        elif data.shape[1] >= 2:
-            signal = data.iloc[:, 1].to_numpy()
-        else:
-            signal = data.iloc[:, 0].to_numpy()
-
-        signal = pd.to_numeric(
-            pd.Series(signal), errors="coerce"
-        ).to_numpy(dtype=np.float64)
-
-        if signal.size == 0:
-            return None, "No valid numeric ECG samples were found."
-
-        prepared = prepare_signal(
-            signal, model.input_shape[1]
-        )
-
-        return prepared, None
-
-    except pd.errors.EmptyDataError:
-        return None, "The CSV file is empty."
-    except (OSError, UnicodeError, pd.errors.ParserError) as exc:
+        return prepare_signal(read_samples(filepath), model.input_shape[1]), None
+    except (OSError, UnicodeError) as exc:
         logger.warning("Unable to read ECG CSV: %s", exc)
         return None, "Unable to read ECG CSV."
     except (ValueError, TypeError) as exc:

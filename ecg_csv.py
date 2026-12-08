@@ -1,0 +1,44 @@
+"""Parse a rectangular, header-bearing ECG CSV without guessing an index."""
+import csv
+import io
+from itertools import chain
+from pathlib import Path
+
+
+def _read_rows(stream):
+    reader = io.TextIOWrapper(stream, encoding="latin1", newline="")
+    try:
+        first_line = reader.readline().removeprefix("ï»¿")
+        rows = csv.reader(chain((first_line,), reader), strict=True)
+        header = next(rows, None)
+        if not header:
+            raise ValueError("The CSV file is empty.")
+        labels = [label.replace("'", "").strip().upper() for label in header]
+        if labels.count("MLII") > 1:
+            raise ValueError("Multiple columns match the MLII lead. Keep one ECG lead column.")
+        column = labels.index("MLII") if "MLII" in labels else min(1, len(labels) - 1)
+        values = []
+        for row in rows:
+            if len(row) != len(labels):
+                raise ValueError("Every CSV row must have the same number of fields as the header.")
+            try:
+                value = float(row[column])
+            except ValueError:
+                raise ValueError("ECG samples must be numeric and finite, without missing values") from None
+            values.append(value)
+        if not values:
+            raise ValueError("The CSV file is empty.")
+        return values
+    except csv.Error:
+        raise ValueError("Unable to read ECG CSV. Check separators and quoting.") from None
+    finally:
+        # Flask owns uploaded streams; closing our wrapper must not close them.
+        reader.detach()
+
+
+def read_samples(source):
+    """Return samples from the preferred lead, accepting a path or a binary stream."""
+    if isinstance(source, (str, Path)) or hasattr(source, "__fspath__"):
+        with open(source, "rb") as stream:
+            return _read_rows(stream)
+    return _read_rows(source)

@@ -251,19 +251,19 @@ PAGE = """
   </form>
 
   {% if error %}
-    <div class="result error"><strong>Analysis failed:</strong> {{ error }}</div>
+    <div class="result error" role="alert"><strong>Analysis failed:</strong> {{ error }}</div>
   {% endif %}
 
   {% if result %}
-    <section class="result">
-      <h2>{{ result.result }}</h2>
+    <section class="result" aria-labelledby="analysis-heading">
+      <h2 id="analysis-heading">{{ result.result }}</h2>
       <p><strong>Model score:</strong> {{ result.confidence }}%</p>
       <p><strong>Estimated heart rate:</strong>
         {% if result.heart_rate is none %}Unavailable{% else %}{{ result.heart_rate }} BPM{% endif %}
       </p>
       <p>{{ result.advice }}</p>
       {% if result.plot %}
-        <img src="{{ result.plot }}" alt="ECG waveform">
+        <img src="{{ result.plot }}" alt="Plot of the first 500 ECG samples or fewer if the recording is shorter">
       {% endif %}
     </section>
   {% endif %}

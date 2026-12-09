@@ -97,3 +97,16 @@ def test_non_csv_attachment_is_rejected_before_analysis(monkeypatch, route):
     response = app.app.test_client().post(route, data={"file": (csv_file("MLII"), "example.txt")})
     assert response.status_code == 400
     assert b"Only CSV files are accepted" in response.data
+
+
+def test_web_errors_are_labeled_as_alerts():
+    response = app.app.test_client().post("/analyze")
+    assert b'role="alert"' in response.data
+
+
+def test_result_region_and_waveform_have_accessible_labels(monkeypatch):
+    result = {"result": "Normal", "heart_rate": None, "plot": "data:image/png;base64,AA"}
+    monkeypatch.setattr(app, "analyze_ecg", lambda _: result)
+    response = app.app.test_client().post("/analyze", data={"file": (csv_file("MLII"), "demo.csv")})
+    assert b'aria-labelledby="analysis-heading"' in response.data
+    assert b'alt="Plot of the first 500 ECG samples' in response.data

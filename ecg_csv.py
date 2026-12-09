@@ -15,6 +15,8 @@ def _read_rows(stream):
         if not header:
             raise ValueError("The CSV file is empty.")
         labels = [label.replace("'", "").strip().upper() for label in header]
+        if not any(labels):
+            raise ValueError("The CSV file must have a named header.")
         if labels.count("MLII") > 1:
             raise ValueError("Multiple columns match the MLII lead. Keep one ECG lead column.")
         column = labels.index("MLII") if "MLII" in labels else min(1, len(labels) - 1)

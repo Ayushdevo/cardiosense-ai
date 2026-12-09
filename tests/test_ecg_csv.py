@@ -47,3 +47,9 @@ def test_bom_before_quoted_header_does_not_change_lead_selection():
 def test_nonfinite_values_are_rejected_by_parser(sample):
     with pytest.raises(ValueError, match="numeric and finite"):
         read_samples(io.BytesIO(f"MLII\n{sample}\n".encode()))
+
+
+@pytest.mark.parametrize("header", [",", " , ", '""'])
+def test_entirely_unnamed_header_is_rejected(header):
+    with pytest.raises(ValueError, match="named header"):
+        read_samples(io.BytesIO(f"{header}\n1,2\n".encode()))

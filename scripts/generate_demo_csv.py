@@ -2,10 +2,17 @@
 import argparse
 import csv
 import math
+from numbers import Integral
 from pathlib import Path
+
+MIN_SAMPLES = 400
+MAX_SAMPLES = 360 * 60 * 10
 
 
 def write_demo(path, samples):
+    if (isinstance(samples, bool) or not isinstance(samples, Integral)
+            or not MIN_SAMPLES <= samples <= MAX_SAMPLES):
+        raise ValueError(f"Sample count must be an integer from {MIN_SAMPLES} to {MAX_SAMPLES}")
     with path.open("x", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(["MLII"])
@@ -21,11 +28,9 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--samples", type=int, default=1080)
     args = parser.parse_args()
-    if args.samples < 400:
-        parser.error("--samples must be at least 400")
     try:
         write_demo(args.output, args.samples)
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         parser.error(str(exc))
 
 

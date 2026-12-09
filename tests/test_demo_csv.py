@@ -20,3 +20,11 @@ def test_demo_does_not_overwrite_a_recording(tmp_path):
     with pytest.raises(FileExistsError):
         write_demo(path, 400)
     assert path.read_text() == "existing"
+
+
+@pytest.mark.parametrize("samples", [-1, 399, 216001, True, 500.5])
+def test_invalid_demo_size_does_not_create_a_file(tmp_path, samples):
+    path = tmp_path / "invalid.csv"
+    with pytest.raises(ValueError, match="Sample count"):
+        write_demo(path, samples)
+    assert not path.exists()

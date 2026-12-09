@@ -41,3 +41,9 @@ def test_fallback_and_stream_ownership():
 def test_bom_before_quoted_header_does_not_change_lead_selection():
     upload = io.BytesIO(b'\xef\xbb\xbf"MLII",description\r\n42.5,unused\r\n')
     assert read_samples(upload) == [42.5]
+
+
+@pytest.mark.parametrize("sample", ["NaN", "inf", "-Infinity", "1e9999"])
+def test_nonfinite_values_are_rejected_by_parser(sample):
+    with pytest.raises(ValueError, match="numeric and finite"):
+        read_samples(io.BytesIO(f"MLII\n{sample}\n".encode()))

@@ -1,6 +1,7 @@
 """Parse a rectangular, header-bearing ECG CSV without guessing an index."""
 import csv
 import io
+import math
 from itertools import chain
 from pathlib import Path
 
@@ -25,6 +26,8 @@ def _read_rows(stream):
                 value = float(row[column])
             except ValueError:
                 raise ValueError("ECG samples must be numeric and finite, without missing values") from None
+            if not math.isfinite(value):
+                raise ValueError("ECG samples must be numeric and finite, without missing values")
             values.append(value)
         if not values:
             raise ValueError("The CSV file is empty.")

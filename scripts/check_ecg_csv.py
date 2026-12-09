@@ -1,0 +1,28 @@
+"""Check basic ECG CSV input requirements locally without running a model."""
+import argparse
+from pathlib import Path
+
+from ecg_csv import read_samples
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("recording", type=Path)
+    parser.add_argument("--min-samples", type=int, default=400)
+    args = parser.parse_args(argv)
+    if args.min_samples < 2:
+        parser.error("--min-samples must be at least 2")
+    try:
+        samples = read_samples(args.recording)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    if len(samples) < args.min_samples:
+        parser.error(f"Found {len(samples)} samples; need at least {args.min_samples}.")
+    if min(samples) == max(samples):
+        parser.error("ECG samples must not all have the same value.")
+    print(f"CSV passed basic checks with {len(samples)} numeric ECG samples. No model was run.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

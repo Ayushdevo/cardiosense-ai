@@ -66,9 +66,10 @@ Generate a demo without using any personal ECG data:
 
 ```bash
 python scripts/generate_demo_csv.py demo.csv
+python -m scripts.check_ecg_csv demo.csv
 ```
 
-Upload `demo.csv` in the browser or use the API below. This waveform only
+The local preflight checks format, sample count and basic variation without loading the model. It cannot confirm recording quality or clinical validity. Upload `demo.csv` in the browser or use the API below. This waveform only
 exercises the upload workflow; its model result is not clinically meaningful.
 
 ## HTTP API

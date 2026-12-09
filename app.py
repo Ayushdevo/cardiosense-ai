@@ -301,22 +301,25 @@ def health():
     return jsonify({"status": "ok", "model_loaded": model is not None})
 
 
-@app.post("/analyze")
-def analyze():
+def single_csv_upload(missing_message):
     uploaded = request.files.getlist("file")
     if len(uploaded) > 1:
-        return render_template_string(PAGE, error="Upload one ECG recording at a time."), 400
+        return None, "Upload one ECG recording at a time."
     uploaded = next(iter(uploaded), None)
 
     if uploaded is None or not uploaded.filename:
-        return render_template_string(
-            PAGE, error="Please select a CSV file."
-        ), 400
+        return None, missing_message
 
     if Path(uploaded.filename).suffix.lower() != ".csv":
-        return render_template_string(
-            PAGE, error="Only CSV files are accepted."
-        ), 400
+        return None, "Only CSV files are accepted."
+    return uploaded, None
+
+
+@app.post("/analyze")
+def analyze():
+    uploaded, error = single_csv_upload("Please select a CSV file.")
+    if error:
+        return render_template_string(PAGE, error=error), 400
 
     try:
         result = analyze_ecg(uploaded.stream)
@@ -336,16 +339,9 @@ def analyze():
 @app.post("/api/analyze")
 def analyze_api():
     """JSON API endpoint for clients that submit multipart form data."""
-    uploaded = request.files.getlist("file")
-    if len(uploaded) > 1:
-        return jsonify({"error": "Upload one ECG recording at a time."}), 400
-    uploaded = next(iter(uploaded), None)
-
-    if uploaded is None or not uploaded.filename:
-        return jsonify({"error": "No CSV file uploaded."}), 400
-
-    if Path(uploaded.filename).suffix.lower() != ".csv":
-        return jsonify({"error": "Only CSV files are accepted."}), 400
+    uploaded, error = single_csv_upload("No CSV file uploaded.")
+    if error:
+        return jsonify({"error": error}), 400
 
     try:
         result = analyze_ecg(uploaded.stream)

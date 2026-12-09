@@ -89,3 +89,11 @@ def test_multiple_uploads_are_rejected_instead_of_discarding_one(route, monkeypa
     )
     assert response.status_code == 400
     assert b"Upload one ECG recording at a time" in response.data
+
+
+@pytest.mark.parametrize("route", ["/analyze", "/api/analyze"])
+def test_non_csv_attachment_is_rejected_before_analysis(monkeypatch, route):
+    monkeypatch.setattr(app, "analyze_ecg", lambda _: pytest.fail("Must validate extension before inference"))
+    response = app.app.test_client().post(route, data={"file": (csv_file("MLII"), "example.txt")})
+    assert response.status_code == 400
+    assert b"Only CSV files are accepted" in response.data

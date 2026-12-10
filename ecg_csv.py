@@ -6,6 +6,9 @@ from itertools import chain
 from pathlib import Path
 
 
+MAX_SAMPLES = 360 * 60 * 10
+
+
 def _read_rows(stream):
     reader = io.TextIOWrapper(stream, encoding="latin1", newline="")
     try:
@@ -28,6 +31,8 @@ def _read_rows(stream):
             raise ValueError("The selected ECG column must have a named header.")
         values = []
         for row in rows:
+            if len(values) >= MAX_SAMPLES:
+                raise ValueError(f"CSV exceeds the {MAX_SAMPLES} sample limit.")
             if len(row) != len(labels):
                 raise ValueError("Every CSV row must have the same number of fields as the header.")
             try:

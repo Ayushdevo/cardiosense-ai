@@ -186,3 +186,5 @@ ECE + AI | IIT Guwahati
 
 ## 🚀 Live Demo
 👉 https://cardiosense-ai-i.onrender.com
+
+CSV recordings are limited to 216,000 samples (10 minutes at 360 Hz), in addition to the 10 MB request limit.

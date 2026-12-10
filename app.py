@@ -287,6 +287,8 @@ PAGE = """
 
 @app.after_request
 def protect_analysis_response(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
     if request.path in ("/analyze", "/api/analyze"):
         response.cache_control.no_store = True
     return response

@@ -24,6 +24,8 @@ def _read_rows(stream):
         if labels.count("MLII") > 1:
             raise ValueError("Multiple columns match the MLII lead. Keep one ECG lead column.")
         column = labels.index("MLII") if "MLII" in labels else min(1, len(labels) - 1)
+        if not labels[column]:
+            raise ValueError("The selected ECG column must have a named header.")
         values = []
         for row in rows:
             if len(row) != len(labels):

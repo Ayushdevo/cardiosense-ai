@@ -10,3 +10,7 @@ def test_binary_header_cannot_select_a_fallback_signal():
     with pytest.raises(ValueError, match="NUL"):
         read_samples(io.BytesIO(b"bad\x00,MLII\n0,1\n"))
 
+def test_unnamed_fallback_column_is_not_treated_as_an_ecg_lead():
+    with pytest.raises(ValueError, match="named header"):
+        read_samples(io.BytesIO(b"time,\n0,1\n"))
+

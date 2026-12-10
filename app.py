@@ -103,6 +103,10 @@ def image_to_data_uri(result):
         if array.ndim not in (2, 3):
             raise ValueError("Unsupported ECG plot format.")
 
+        if np.iscomplexobj(array) or not np.issubdtype(array.dtype, np.number):
+            raise ValueError("ECG plot pixels must be real numeric values.")
+        if not np.isfinite(array).all():
+            raise ValueError("ECG plot pixels must be finite.")
         if array.dtype != np.uint8:
             if np.issubdtype(array.dtype, np.floating):
                 if array.size and array.min() >= 0 and array.max() <= 1:

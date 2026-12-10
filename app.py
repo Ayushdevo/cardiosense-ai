@@ -79,6 +79,8 @@ def image_to_data_uri(result):
 
     if isinstance(result, (str, os.PathLike)):
         path = Path(result)
+        if not path.is_file():
+            raise ValueError("ECG plot file does not exist.")
         if path.is_file():
             raw = path.read_bytes()
             suffix = path.suffix.lower()

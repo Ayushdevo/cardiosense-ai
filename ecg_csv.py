@@ -16,6 +16,8 @@ def _read_rows(stream):
         header = next(rows, None)
         if not header:
             raise ValueError("The CSV file is empty.")
+        if any("\x00" in label for label in header):
+            raise ValueError("CSV headers must not contain NUL bytes.")
         labels = [label.replace("'", "").strip().upper() for label in header]
         if not any(labels):
             raise ValueError("The CSV file must have a named header.")

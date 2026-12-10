@@ -363,6 +363,14 @@ def analyze_api():
         return jsonify({"error": "ECG analysis failed."}), 500
 
 
+@app.errorhandler(400)
+def malformed_request(_error):
+    message = "Malformed upload request. Send one CSV as multipart form data."
+    if request.path == "/api/analyze":
+        return jsonify({"error": message}), 400
+    return render_template_string(PAGE, error=message), 400
+
+
 @app.errorhandler(413)
 def file_too_large(_error):
     message = "File exceeds the 10 MB upload limit."

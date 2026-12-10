@@ -20,4 +20,3 @@ def test_sample_limit_is_checked_before_allocating_more_samples(monkeypatch):
     assert read_samples(io.BytesIO(b"MLII\n1\n2\n")) == [1, 2]
     with pytest.raises(ValueError, match="sample limit"):
         read_samples(io.BytesIO(b"MLII\n1\n2\n3\n"))
-

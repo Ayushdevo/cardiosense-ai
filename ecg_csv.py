@@ -10,6 +10,8 @@ def _read_rows(stream):
     reader = io.TextIOWrapper(stream, encoding="latin1", newline="")
     try:
         first_line = reader.readline().removeprefix("ï»¿")
+        if first_line.startswith(("ÿþ", "þÿ")):
+            raise ValueError("UTF-16 CSV is unsupported. Export as UTF-8 CSV.")
         rows = csv.reader(chain((first_line,), reader), strict=True)
         header = next(rows, None)
         if not header:

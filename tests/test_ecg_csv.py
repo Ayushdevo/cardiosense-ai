@@ -53,3 +53,9 @@ def test_nonfinite_values_are_rejected_by_parser(sample):
 def test_entirely_unnamed_header_is_rejected(header):
     with pytest.raises(ValueError, match="named header"):
         read_samples(io.BytesIO(f"{header}\n1,2\n".encode()))
+
+
+@pytest.mark.parametrize("header", ["0.125", "0,-0.125", ",1e3"])
+def test_headerless_recordings_cannot_silently_drop_the_first_sample(header):
+    with pytest.raises(ValueError, match="not a row of samples"):
+        read_samples(io.BytesIO(f"{header}\n1,2\n".encode()))

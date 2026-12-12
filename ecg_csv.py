@@ -9,6 +9,14 @@ from pathlib import Path
 MAX_SAMPLES = 360 * 60 * 10
 
 
+def _numeric_label(label):
+    try:
+        float(label)
+    except ValueError:
+        return False
+    return True
+
+
 def _read_rows(stream):
     reader = io.TextIOWrapper(stream, encoding="latin1", newline="")
     try:
@@ -24,6 +32,8 @@ def _read_rows(stream):
         labels = [label.replace("'", "").strip().upper() for label in header]
         if not any(labels):
             raise ValueError("The CSV file must have a named header.")
+        if all(not label or _numeric_label(label) for label in labels):
+            raise ValueError("The CSV file must have a named header, not a row of samples.")
         if labels.count("MLII") > 1:
             raise ValueError("Multiple columns match the MLII lead. Keep one ECG lead column.")
         column = labels.index("MLII") if "MLII" in labels else min(1, len(labels) - 1)

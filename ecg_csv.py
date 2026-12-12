@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 MAX_SAMPLES = 360 * 60 * 10
+SIGNAL_NAMES = {"ECG", "SIGNAL", "AMPLITUDE"}
 
 
 def _numeric_label(label):
@@ -36,7 +37,13 @@ def _read_rows(stream):
             raise ValueError("The CSV file must have a named header, not a row of samples.")
         if labels.count("MLII") > 1:
             raise ValueError("Multiple columns match the MLII lead. Keep one ECG lead column.")
-        column = labels.index("MLII") if "MLII" in labels else min(1, len(labels) - 1)
+        if "MLII" in labels:
+            column = labels.index("MLII")
+        else:
+            candidates = [i for i, label in enumerate(labels) if label in SIGNAL_NAMES]
+            if len(candidates) > 1:
+                raise ValueError("Multiple labeled signal columns. Keep one ECG lead column.")
+            column = candidates[0] if candidates else min(1, len(labels) - 1)
         if not labels[column]:
             raise ValueError("The selected ECG column must have a named header.")
         values = []

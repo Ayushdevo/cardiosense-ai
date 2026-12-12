@@ -188,3 +188,5 @@ ECE + AI | IIT Guwahati
 👉 https://cardiosense-ai-i.onrender.com
 
 CSV recordings are limited to 216,000 samples (10 minutes at 360 Hz), in addition to the 10 MB request limit.
+
+CSV lead selection prefers `MLII`, then one labeled `ECG`, `signal`, or `amplitude` column. If no named lead matches, the legacy fallback is the second column (or the only column). Always include a header row.

@@ -59,3 +59,13 @@ def test_entirely_unnamed_header_is_rejected(header):
 def test_headerless_recordings_cannot_silently_drop_the_first_sample(header):
     with pytest.raises(ValueError, match="not a row of samples"):
         read_samples(io.BytesIO(f"{header}\n1,2\n".encode()))
+
+
+def test_named_signal_after_metadata_is_selected():
+    assert read_samples(io.BytesIO(b"time,notes,amplitude\n0,ok,4.2\n")) == [4.2]
+
+
+def test_two_named_signals_require_an_explicit_single_lead():
+    with pytest.raises(ValueError, match="Multiple labeled signal"):
+        read_samples(io.BytesIO(b"signal,amplitude\n0,4.2\n"))
+    assert read_samples(io.BytesIO(b"signal,MLII,amplitude\n0,4.2,5\n")) == [4.2]

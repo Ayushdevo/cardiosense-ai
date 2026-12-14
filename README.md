@@ -189,4 +189,4 @@ ECE + AI | IIT Guwahati
 
 CSV recordings are limited to 216,000 samples (10 minutes at 360 Hz), in addition to the 10 MB request limit.
 
-CSV lead selection prefers `MLII`, then one labeled `ECG`, `signal`, or `amplitude` column. If no named lead matches, the legacy fallback is the second column (or the only column). Always include a header row.
+CSV lead selection prefers `MLII`, then one labeled `ECG`, `signal`, or `amplitude` column. If none of those names matches, the parser uses the only named column that is not a recognized time or sample index. If several other columns remain, name the desired lead explicitly. Always include a header row.

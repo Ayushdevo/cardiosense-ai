@@ -69,3 +69,25 @@ def test_two_named_signals_require_an_explicit_single_lead():
     with pytest.raises(ValueError, match="Multiple labeled signal"):
         read_samples(io.BytesIO(b"signal,amplitude\n0,4.2\n"))
     assert read_samples(io.BytesIO(b"signal,MLII,amplitude\n0,4.2,5\n")) == [4.2]
+
+
+def test_named_non_index_column_can_precede_a_time_column():
+    assert read_samples(io.BytesIO(b"channel,time\n4.2,0\n5.1,1\n")) == [4.2, 5.1]
+
+
+@pytest.mark.parametrize(("header", "rows"), [
+    ("sample,channel,quality", "0,4.2,good\n1,5.1,good\n"),
+    ("lead a,lead b,timestamp", "4.2,5.1,0\n"),
+])
+def test_unknown_leads_need_one_unambiguous_signal_column(header, rows):
+    with pytest.raises(ValueError, match="Name the ECG lead column"):
+        read_samples(io.BytesIO(f"{header}\n{rows}".encode()))
+
+
+@pytest.mark.parametrize(("header", "rows"), [
+    ("time", "0\n1\n"),
+    ("sample,timestamp", "0,1000\n1,1005\n"),
+])
+def test_timing_only_csv_cannot_be_analyzed_as_an_ecg(header, rows):
+    with pytest.raises(ValueError, match="No ECG lead column"):
+        read_samples(io.BytesIO(f"{header}\n{rows}".encode()))

@@ -8,6 +8,8 @@ from pathlib import Path
 
 MAX_SAMPLES = 360 * 60 * 10
 SIGNAL_NAMES = {"ECG", "SIGNAL", "AMPLITUDE"}
+INDEX_NAMES = {"TIME", "TIMESTAMP", "TIME (S)", "TIME (MS)", "TIME_S", "TIME_MS",
+               "INDEX", "SAMPLE", "SAMPLES", "SAMPLE INDEX", "SAMPLE_INDEX", "SAMPLE #"}
 
 
 def _numeric_label(label):
@@ -43,9 +45,13 @@ def _read_rows(stream):
             candidates = [i for i, label in enumerate(labels) if label in SIGNAL_NAMES]
             if len(candidates) > 1:
                 raise ValueError("Multiple labeled signal columns. Keep one ECG lead column.")
-            column = candidates[0] if candidates else min(1, len(labels) - 1)
-        if not labels[column]:
-            raise ValueError("The selected ECG column must have a named header.")
+            if not candidates:
+                candidates = [i for i, label in enumerate(labels) if label and label not in INDEX_NAMES]
+                if not candidates:
+                    raise ValueError("No ECG lead column found. The signal must have a named header.")
+                if len(candidates) > 1:
+                    raise ValueError("Name the ECG lead column MLII, ECG, signal, or amplitude.")
+            column = candidates[0]
         values = []
         for row in rows:
             if len(values) >= MAX_SAMPLES:

@@ -15,6 +15,18 @@ def binary_probability(prediction):
     return probability
 
 
+def _normalize(signal):
+    # Scale before computing statistics to avoid overflow for large finite samples.
+    scale = np.max(np.abs(signal))
+    if scale == 0:
+        raise ValueError("ECG signal must contain variation; a constant signal cannot be analyzed")
+    scaled = signal / scale
+    spread = np.std(scaled)
+    if spread == 0:
+        raise ValueError("ECG signal must contain variation; a constant signal cannot be analyzed")
+    return (scaled - np.mean(scaled)) / spread
+
+
 def prepare_signal(values, expected_length):
     if isinstance(expected_length, bool) or not isinstance(expected_length, Integral) or expected_length < 1:
         raise ValueError("The model must declare a positive input length")
@@ -28,13 +40,8 @@ def prepare_signal(values, expected_length):
         raise ValueError("ECG samples must be numeric and finite, without missing values")
     if len(signal) < expected_length:
         raise ValueError(f"Not enough numerical data points. Found {len(signal)}, need at least {expected_length}.")
-    # Scale before computing statistics to avoid overflow for large finite samples.
-    scale = np.max(np.abs(signal))
-    if scale == 0:
-        raise ValueError("ECG signal must contain variation; a constant signal cannot be analyzed")
-    scaled = signal / scale
-    spread = np.std(scaled)
-    if spread == 0:
-        raise ValueError("ECG signal must contain variation; a constant signal cannot be analyzed")
-    normalized = (scaled - np.mean(scaled)) / spread
-    return normalized[:expected_length].reshape(1, expected_length, 1), normalized
+    # Only the first expected_length samples reach the CNN. Later samples must
+    # not alter their normalization, though the entire recording is still used
+    # for the waveform and peak estimation.
+    segment = _normalize(signal[:expected_length]).reshape(1, expected_length, 1)
+    return segment, _normalize(signal)

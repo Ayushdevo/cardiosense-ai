@@ -33,7 +33,20 @@ def test_normalization_preserves_sample_order_and_length():
     segment, signal = prepare_signal(values, 10)
     assert len(signal) == len(values)
     np.testing.assert_allclose(signal, (values - values.mean()) / values.std())
-    np.testing.assert_allclose(segment[0, :, 0], signal[:10])
+    np.testing.assert_allclose(segment[0, :, 0], (values[:10] - values[:10].mean()) / values[:10].std())
+
+
+def test_cnn_window_is_independent_of_samples_after_the_window():
+    first = np.sin(np.linspace(0, 4 * np.pi, 400))
+    segment, _ = prepare_signal(first, 400)
+    extended_segment, full_signal = prepare_signal(np.r_[first, np.ones(1000) * 30], 400)
+    np.testing.assert_array_equal(extended_segment, segment)
+    assert len(full_signal) == 1400
+
+
+def test_constant_cnn_window_is_rejected_even_if_later_samples_vary():
+    with pytest.raises(ValueError, match="constant signal"):
+        prepare_signal([7.] * 400 + [1., 2.], 400)
 
 
 def test_csv_with_missing_samples_is_rejected(tmp_path):

@@ -68,3 +68,14 @@ def test_unrepresentable_integer_samples_get_numeric_validation_error():
 def test_complex_waveforms_are_not_silently_projected_to_real_samples():
     with pytest.raises(ValueError, match="numeric and finite"):
         prepare_signal(np.array([1+2j, 3+4j]), 2)
+
+
+def test_normalization_is_centered_for_adjacent_small_finite_samples():
+    lower = 1e-300
+    upper = np.nextafter(lower, np.inf)
+    signal = np.array([lower, upper] * 4)
+    segment, normalized = prepare_signal(signal, len(signal))
+    np.testing.assert_allclose(normalized, [-1., 1.] * 4)
+    np.testing.assert_allclose(segment[0, :, 0], normalized)
+    assert normalized.mean() == pytest.approx(0.0)
+    assert normalized.std() == pytest.approx(1.0)

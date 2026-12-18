@@ -21,10 +21,15 @@ def _normalize(signal):
     if scale == 0:
         raise ValueError("ECG signal must contain variation; a constant signal cannot be analyzed")
     scaled = signal / scale
-    spread = np.std(scaled)
+    # Remove the common offset before calculating the mean and variance.
+    # For nearly constant representable samples, the mean of scaled values
+    # can otherwise round to an endpoint and yield a nonzero normalized mean.
+    offsets = scaled - scaled[0]
+    centered = offsets - np.mean(offsets)
+    spread = np.std(centered)
     if spread == 0:
         raise ValueError("ECG signal must contain variation; a constant signal cannot be analyzed")
-    return (scaled - np.mean(scaled)) / spread
+    return centered / spread
 
 
 def prepare_signal(values, expected_length):

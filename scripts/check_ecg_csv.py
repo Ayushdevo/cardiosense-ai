@@ -18,11 +18,13 @@ def main(argv=None):
         parser.error(str(exc))
     if len(samples) < args.min_samples:
         parser.error(f"Found {len(samples)} samples; need at least {args.min_samples}.")
-    if min(samples) == max(samples):
-        parser.error("ECG samples must not all have the same value.")
+    window = samples[:args.min_samples]
+    if min(window) == max(window):
+        parser.error("ECG samples in the model window must not all have the same value.")
     print(f"CSV passed basic checks with {len(samples)} numeric ECG samples. No model was run.")
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

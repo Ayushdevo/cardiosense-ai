@@ -5,6 +5,8 @@ import numpy as np
 
 
 def binary_probability(prediction):
+    if np.ma.is_masked(prediction):
+        raise ValueError("The model must return one unmasked binary probability")
     values = np.asarray(prediction)
     numeric = np.issubdtype(values.dtype, np.floating) or np.issubdtype(values.dtype, np.integer)
     if values.shape != (1, 1) or not numeric:
@@ -35,6 +37,8 @@ def prepare_signal(values, expected_length):
     if isinstance(expected_length, bool) or not isinstance(expected_length, Integral) or expected_length < 1:
         raise ValueError("The model must declare a positive input length")
     try:
+        if np.ma.is_masked(values):
+            raise ValueError("ECG samples must not be masked")
         if np.iscomplexobj(values):
             raise ValueError("ECG samples must be real")
         signal = np.asarray(values, dtype=float)

@@ -46,7 +46,7 @@ def _read_rows(stream):
             if len(candidates) > 1:
                 raise ValueError("Multiple labeled signal columns. Keep one ECG lead column.")
             if not candidates:
-                candidates = [i for i, label in enumerate(labels) if label and label not in INDEX_NAMES]
+                candidates = [i for i, label in enumerate(labels) if label and label not in INDEX_NAMES and not _numeric_label(label)]
                 if not candidates:
                     raise ValueError("No ECG lead column found. The signal must have a named header.")
                 if len(candidates) > 1:

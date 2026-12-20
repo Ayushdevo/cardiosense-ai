@@ -58,6 +58,8 @@ def _read_rows(stream):
                 raise ValueError(f"CSV exceeds the {MAX_SAMPLES} sample limit.")
             if len(row) != len(labels):
                 raise ValueError("Every CSV row must have the same number of fields as the header.")
+            if any("\x00" in field for field in row):
+                raise ValueError("CSV records must not contain NUL bytes.")
             try:
                 value = float(row[column])
             except ValueError:

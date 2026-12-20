@@ -13,14 +13,21 @@ def write_demo(path, samples):
     if (isinstance(samples, bool) or not isinstance(samples, Integral)
             or not MIN_SAMPLES <= samples <= MAX_SAMPLES):
         raise ValueError(f"Sample count must be an integer from {MIN_SAMPLES} to {MAX_SAMPLES}")
-    with path.open("x", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["MLII"])
-        for i in range(samples):
-            phase = (i % 360) / 360
-            pulse = math.exp(-((phase - 0.22) / 0.018) ** 2)
-            baseline = 0.03 * math.sin(2 * math.pi * phase)
-            writer.writerow([f"{pulse + baseline:.8f}"])
+    created = False
+    try:
+        with path.open("x", encoding="utf-8", newline="") as handle:
+            created = True
+            writer = csv.writer(handle)
+            writer.writerow(["MLII"])
+            for i in range(samples):
+                phase = (i % 360) / 360
+                pulse = math.exp(-((phase - 0.22) / 0.018) ** 2)
+                baseline = 0.03 * math.sin(2 * math.pi * phase)
+                writer.writerow([f"{pulse + baseline:.8f}"])
+    except OSError:
+        if created:
+            path.unlink(missing_ok=True)
+        raise
 
 
 def main():

@@ -41,7 +41,11 @@ def prepare_signal(values, expected_length):
             raise ValueError("ECG samples must not be masked")
         if np.iscomplexobj(values):
             raise ValueError("ECG samples must be real")
-        signal = np.asarray(values, dtype=float)
+        raw = np.asarray(values)
+        if raw.dtype.kind not in "iuf" or (isinstance(values, (list, tuple)) and any(
+                isinstance(value, (bool, np.bool_)) for value in np.asarray(values, dtype=object).flat)):
+            raise ValueError("ECG samples must be real numeric values")
+        signal = raw.astype(float, copy=False)
     except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError("ECG samples must be numeric and finite") from exc
     if signal.ndim != 1 or not np.isfinite(signal).all():

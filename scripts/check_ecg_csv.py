@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from ecg_csv import read_samples
+from ecg_csv import MAX_SAMPLES, read_samples
 
 
 def main(argv=None):
@@ -12,6 +12,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.min_samples < 2:
         parser.error("--min-samples must be at least 2")
+    if args.min_samples > MAX_SAMPLES:
+        parser.error(f"--min-samples cannot exceed {MAX_SAMPLES}")
     try:
         samples = read_samples(args.recording)
     except (OSError, ValueError) as exc:

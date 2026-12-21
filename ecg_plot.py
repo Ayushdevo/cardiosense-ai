@@ -1,5 +1,8 @@
 """Render each ECG plot with its own figure and detached image buffer."""
 from io import BytesIO
+from numbers import Integral, Real
+import math
+import numpy as np
 
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
@@ -7,6 +10,20 @@ from PIL import Image
 
 
 def render_ecg_plot(signal, peaks, heart_rate):
+    if np.ma.is_masked(signal):
+        raise ValueError("Plot signal must not contain masked samples")
+    samples = np.asarray(signal)
+    if (samples.ndim != 1 or samples.size == 0 or samples.dtype.kind not in "iuf"
+            or not np.isfinite(samples).all()):
+        raise ValueError("Plot signal must contain finite numeric samples")
+    peaks = list(peaks)
+    if any(isinstance(peak, (bool, np.bool_)) or not isinstance(peak, Integral)
+           or not 0 <= peak < len(samples) for peak in peaks):
+        raise ValueError("ECG peaks must be valid sample indices")
+    if heart_rate is not None and (isinstance(heart_rate, (bool, np.bool_))
+            or not isinstance(heart_rate, Real) or not math.isfinite(heart_rate) or heart_rate < 0):
+        raise ValueError("Heart rate must be finite and nonnegative")
+    signal = samples
     figure = Figure(figsize=(8, 3))
     axis = figure.subplots()
     window = signal[:500]

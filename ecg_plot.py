@@ -12,10 +12,16 @@ from PIL import Image
 def render_ecg_plot(signal, peaks, heart_rate):
     if np.ma.is_masked(signal):
         raise ValueError("Plot signal must not contain masked samples")
+    if isinstance(signal, (list, tuple)) and any(
+            isinstance(value, (bool, np.bool_))
+            for value in np.asarray(signal, dtype=object).flat):
+        raise ValueError("Plot signal must contain numeric samples, not boolean values")
     samples = np.asarray(signal)
     if (samples.ndim != 1 or samples.size == 0 or samples.dtype.kind not in "iuf"
             or not np.isfinite(samples).all()):
         raise ValueError("Plot signal must contain finite numeric samples")
+    if np.ma.is_masked(peaks):
+        raise ValueError("ECG peaks must not contain masked sample indices")
     peaks = list(peaks)
     if any(isinstance(peak, (bool, np.bool_)) or not isinstance(peak, Integral)
            or not 0 <= peak < len(samples) for peak in peaks):

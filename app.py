@@ -81,18 +81,19 @@ def image_to_data_uri(result):
         path = Path(result)
         if not path.is_file():
             raise ValueError("ECG plot file does not exist.")
-        if path.is_file():
-            raw = path.read_bytes()
-            suffix = path.suffix.lower()
-            mime = "image/jpeg" if suffix in (".jpg", ".jpeg") else "image/png"
-            return f"data:{mime};base64,{base64.b64encode(raw).decode()}"
+        result = path.read_bytes()
 
     buffer = io.BytesIO()
 
     if isinstance(result, bytes):
-        raw = result
+        with Image.open(io.BytesIO(result)) as source:
+            source.convert("RGBA").save(buffer, format="PNG")
+        raw = buffer.getvalue()
     elif hasattr(result, "savefig"):
         result.savefig(buffer, format="png", bbox_inches="tight")
+        raw = buffer.getvalue()
+    elif isinstance(result, Image.Image):
+        result.convert("RGBA").save(buffer, format="PNG")
         raw = buffer.getvalue()
     elif hasattr(result, "save"):
         result.save(buffer, format="PNG")

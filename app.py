@@ -99,9 +99,13 @@ def image_to_data_uri(result):
         result.save(buffer, format="PNG")
         raw = buffer.getvalue()
     else:
+        if np.ma.is_masked(result):
+            raise ValueError("ECG plot pixels must not be masked.")
         array = np.asarray(result)
 
-        if array.ndim not in (2, 3):
+        if array.ndim not in (2, 3) or array.size == 0:
+            raise ValueError("Unsupported ECG plot format.")
+        if array.ndim == 3 and array.shape[2] not in (2, 3, 4):
             raise ValueError("Unsupported ECG plot format.")
 
         if np.iscomplexobj(array) or not np.issubdtype(array.dtype, np.number):

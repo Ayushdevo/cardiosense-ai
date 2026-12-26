@@ -24,6 +24,8 @@ def _read_rows(stream):
     reader = io.TextIOWrapper(stream, encoding="latin1", newline="")
     try:
         first_line = reader.readline().removeprefix("ï»¿")
+        if first_line.startswith(("ÿþ\x00\x00", "\x00\x00þÿ")):
+            raise ValueError("UTF-32 CSV is unsupported. Export as UTF-8 CSV.")
         if first_line.startswith(("ÿþ", "þÿ")):
             raise ValueError("UTF-16 CSV is unsupported. Export as UTF-8 CSV.")
         rows = csv.reader(chain((first_line,), reader), strict=True)
@@ -60,6 +62,8 @@ def _read_rows(stream):
                 raise ValueError("Every CSV row must have the same number of fields as the header.")
             if any("\x00" in field for field in row):
                 raise ValueError("CSV records must not contain NUL bytes.")
+            if "_" in row[column]:
+                raise ValueError("ECG samples must be numeric and finite, without missing values")
             try:
                 value = float(row[column])
             except ValueError:

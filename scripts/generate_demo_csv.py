@@ -30,11 +30,11 @@ def write_demo(path, samples):
         raise
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("output", type=Path)
     parser.add_argument("--samples", type=int, default=1080)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         write_demo(args.output, args.samples)
     except (OSError, ValueError) as exc:

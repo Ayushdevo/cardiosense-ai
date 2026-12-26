@@ -22,7 +22,12 @@ def render_ecg_plot(signal, peaks, heart_rate):
         raise ValueError("Plot signal must contain finite numeric samples")
     if np.ma.is_masked(peaks):
         raise ValueError("ECG peaks must not contain masked sample indices")
-    peaks = list(peaks)
+    if isinstance(peaks, (str, bytes, bytearray)):
+        raise ValueError("ECG peaks must be valid sample indices")
+    try:
+        peaks = list(peaks)
+    except TypeError:
+        raise ValueError("ECG peaks must be valid sample indices") from None
     if any(isinstance(peak, (bool, np.bool_)) or not isinstance(peak, Integral)
            or not 0 <= peak < len(samples) for peak in peaks):
         raise ValueError("ECG peaks must be valid sample indices")

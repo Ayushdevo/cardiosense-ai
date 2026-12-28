@@ -85,7 +85,7 @@ def image_to_data_uri(result):
 
     buffer = io.BytesIO()
 
-    if isinstance(result, bytes):
+    if isinstance(result, (bytes, bytearray, memoryview)):
         with Image.open(io.BytesIO(result)) as source:
             source.convert("RGBA").save(buffer, format="PNG")
         raw = buffer.getvalue()

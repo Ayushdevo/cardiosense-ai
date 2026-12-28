@@ -11,7 +11,7 @@ from PIL import Image
 
 from ecg_csv import read_samples
 from ecg_plot import render_ecg_plot
-from scripts.generate_demo_csv import main as generate_demo_main
+from scripts.generate_demo_csv import main as generate_demo_main, write_demo
 
 
 def _load_image_to_data_uri():
@@ -75,3 +75,20 @@ class InputValidationHardeningTests(unittest.TestCase):
                 generate_demo_main([str(output), "--sam", "400"])
             self.assertEqual(exit_info.exception.code, 2)
             self.assertFalse(output.exists())
+
+    def test_write_demo_accepts_string_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = str(Path(directory) / "demo.csv")
+            write_demo(output, 400)
+            samples = read_samples(output)
+            self.assertEqual(len(samples), 400)
+
+    def test_image_conversion_accepts_bytearray_and_memoryview(self):
+        convert = _load_image_to_data_uri()
+        raw = io.BytesIO()
+        Image.new("RGB", (2, 2), (10, 20, 30)).save(raw, format="PNG")
+        png_bytes = raw.getvalue()
+        expected = convert(png_bytes)
+        for buffer_obj in (bytearray(png_bytes), memoryview(png_bytes)):
+            with self.subTest(kind=type(buffer_obj).__name__):
+                self.assertEqual(convert(buffer_obj), expected)

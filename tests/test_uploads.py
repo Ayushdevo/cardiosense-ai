@@ -2,8 +2,10 @@ import io
 
 import numpy as np
 import pytest
+from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 
 import app
+from config import CardioSenseConfig
 
 
 def csv_file(header, rows=500):
@@ -110,3 +112,49 @@ def test_result_region_and_waveform_have_accessible_labels(monkeypatch):
     response = app.app.test_client().post("/analyze", data={"file": (csv_file("MLII"), "demo.csv")})
     assert b'aria-labelledby="analysis-heading"' in response.data
     assert b'alt="Plot of the first 500 ECG samples' in response.data
+
+
+@pytest.mark.parametrize("limit, label", [(10485760, "10 MB"), (5242880, "5 MB"), (2621440, "2.5 MB")])
+@pytest.mark.parametrize("route", ["/analyze", "/api/analyze"])
+def test_oversize_message_states_the_configured_limit(monkeypatch, route, limit, label):
+    monkeypatch.setattr(app, "DEFAULT_CONFIG", CardioSenseConfig(max_upload_bytes=limit))
+    monkeypatch.setitem(app.app.config, "MAX_CONTENT_LENGTH", 128)
+    response = app.app.test_client().post(route, data={"file": (csv_file("MLII"), "ecg.csv")})
+    assert response.status_code == 413
+    assert f"File exceeds the {label} upload limit." in response.get_data(as_text=True)
+
+
+@pytest.mark.parametrize("method, status", [("GET", 200), ("POST", 400)])
+def test_form_states_the_configured_limit(monkeypatch, method, status):
+    monkeypatch.setattr(app, "DEFAULT_CONFIG", CardioSenseConfig(max_upload_bytes=2621440))
+    response = app.app.test_client().open("/" if method == "GET" else "/analyze", method=method)
+    assert response.status_code == status
+    assert b"Maximum request size: 2.5 MB." in response.data
+
+
+@pytest.mark.parametrize("function, error, status", [
+    ("single_csv_upload", BadRequest(), 400),
+    ("single_csv_upload", RequestEntityTooLarge(), 413),
+    ("analyze_ecg", ValueError("invalid"), 400),
+    ("analyze_ecg", RuntimeError("failure"), 500),
+])
+def test_error_pages_state_the_configured_limit(monkeypatch, function, error, status):
+    def fail(_):
+        raise error
+
+    monkeypatch.setattr(app, function, fail)
+    monkeypatch.setattr(app, "DEFAULT_CONFIG", CardioSenseConfig(max_upload_bytes=2621440))
+    response = app.app.test_client().post("/analyze", data={"file": (csv_file("MLII"), "ecg.csv")})
+    assert response.status_code == status
+    assert b"Maximum request size: 2.5 MB." in response.data
+
+
+def test_result_page_describes_the_configured_window_and_limit(monkeypatch):
+    result = {"result": "Normal", "heart_rate": None, "plot": "data:image/png;base64,AA"}
+    monkeypatch.setattr(app, "analyze_ecg", lambda _: result)
+    monkeypatch.setattr(
+        app, "DEFAULT_CONFIG", CardioSenseConfig(max_upload_bytes=2621440, plot_window_samples=300))
+    response = app.app.test_client().post("/analyze", data={"file": (csv_file("MLII"), "ecg.csv")})
+    assert response.status_code == 200
+    assert b"Maximum request size: 2.5 MB." in response.data
+    assert b'alt="Plot of the first 300 ECG samples or fewer' in response.data

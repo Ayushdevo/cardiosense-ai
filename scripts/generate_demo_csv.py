@@ -5,8 +5,10 @@ import math
 from numbers import Integral
 from pathlib import Path
 
-MIN_SAMPLES = 400
-MAX_SAMPLES = 360 * 60 * 10
+from config import DEFAULT_CONFIG
+
+MIN_SAMPLES = DEFAULT_CONFIG.min_samples
+MAX_SAMPLES = DEFAULT_CONFIG.max_samples
 
 
 def write_demo(path, samples):

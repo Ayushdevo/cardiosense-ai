@@ -11,6 +11,7 @@ from flask import Flask, request, jsonify, render_template_string
 from scipy.signal import find_peaks
 from PIL import Image
 
+from config import DEFAULT_CONFIG
 from ecg_csv import read_samples
 from ecg_processing import binary_probability, prepare_signal
 from ecg_plot import render_ecg_plot
@@ -22,14 +23,15 @@ from ecg_plot import render_ecg_plot
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", DEFAULT_CONFIG.tf_cpp_min_log_level)
 
 import tensorflow as tf
 
-try:
-    tf.config.set_visible_devices([], "GPU")
-except RuntimeError:
-    logger.warning("TensorFlow devices were already initialized.")
+if DEFAULT_CONFIG.force_cpu:
+    try:
+        tf.config.set_visible_devices([], "GPU")
+    except RuntimeError:
+        logger.warning("TensorFlow devices were already initialized.")
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "ecg_cnn_model.h5"
@@ -46,7 +48,7 @@ model = tf.keras.models.load_model(
 
 # Required by Flask/Vercel.
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB
+app.config["MAX_CONTENT_LENGTH"] = DEFAULT_CONFIG.max_upload_bytes  # 10 MB
 
 
 # --------------------------------------------------
@@ -144,19 +146,24 @@ def _analyze_ecg(filepath):
     except ValueError as exc:
         raise RuntimeError("The ECG model could not produce a valid prediction") from exc
 
-    result = "Abnormal" if prediction > 0.5 else "Normal"
+    threshold = DEFAULT_CONFIG.decision_threshold
+    result = "Abnormal" if prediction > threshold else "Normal"
     confidence = (
         prediction * 100
-        if prediction > 0.5
+        if prediction > threshold
         else (1 - prediction) * 100
     )
 
     signal = np.asarray(signal).reshape(-1)
-    peaks, _ = find_peaks(signal, distance=200, height=0.5)
+    peaks, _ = find_peaks(
+        signal,
+        distance=DEFAULT_CONFIG.peak_distance,
+        height=DEFAULT_CONFIG.peak_height,
+    )
 
     heart_rate = None
     if len(peaks) > 1:
-        mean_rr = float(np.mean(np.diff(peaks))) / 360.0
+        mean_rr = float(np.mean(np.diff(peaks))) / DEFAULT_CONFIG.sampling_rate_hz
         if mean_rr > 0:
             heart_rate = int(round(60 / mean_rr))
 

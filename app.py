@@ -48,7 +48,7 @@ model = tf.keras.models.load_model(
 
 # Required by Flask/Vercel.
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = DEFAULT_CONFIG.max_upload_bytes  # 10 MB
+app.config["MAX_CONTENT_LENGTH"] = DEFAULT_CONFIG.max_upload_bytes
 
 
 # --------------------------------------------------
@@ -263,7 +263,7 @@ PAGE = """
 
   <form action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
     <label for="ecg-file">ECG recording (CSV)</label>
-    <p id="upload-help">Choose a CSV with a header and at least {{ model_samples }} numeric samples. Maximum request size: 10 MB.</p>
+    <p id="upload-help">Choose a CSV with a header and at least {{ model_samples }} numeric samples. Maximum request size: {{ max_upload_mb }} MB.</p>
     <input id="ecg-file" aria-describedby="upload-help" type="file" name="file" accept=".csv,text/csv" required>
     <button type="submit">🔍 Analyze ECG</button>
   </form>
@@ -281,7 +281,7 @@ PAGE = """
       </p>
       <p>{{ result.advice }}</p>
       {% if result.plot %}
-        <img src="{{ result.plot }}" alt="Plot of the first 500 ECG samples or fewer if the recording is shorter">
+        <img src="{{ result.plot }}" alt="Plot of the first {{ plot_window_samples }} ECG samples or fewer if the recording is shorter">
       {% endif %}
     </section>
   {% endif %}
@@ -308,7 +308,11 @@ def protect_analysis_response(response):
 
 @app.context_processor
 def upload_requirements():
-    return {"model_samples": model.input_shape[1]}
+    return {
+        "model_samples": model.input_shape[1],
+        "max_upload_mb": f"{DEFAULT_CONFIG.max_upload_mb:g}",
+        "plot_window_samples": DEFAULT_CONFIG.plot_window_samples,
+    }
 
 
 @app.get("/")
@@ -385,7 +389,7 @@ def malformed_request(_error):
 
 @app.errorhandler(413)
 def file_too_large(_error):
-    message = "File exceeds the 10 MB upload limit."
+    message = f"File exceeds the {DEFAULT_CONFIG.max_upload_mb:g} MB upload limit."
     if request.path == "/analyze":
         return render_template_string(PAGE, error=message), 413
     return jsonify({"error": message}), 413
@@ -394,7 +398,7 @@ def file_too_large(_error):
 # Local development only. Vercel imports `app` directly.
 if __name__ == "__main__":
     app.run(
-        host="0.0.0.0",
-        port=int(os.environ.get("PORT", "8000")),
+        host=DEFAULT_CONFIG.default_host,
+        port=DEFAULT_CONFIG.default_port,
         debug=False
     )

@@ -10,6 +10,7 @@ MAX_SAMPLES = 360 * 60 * 10
 
 
 def write_demo(path, samples):
+    path = Path(path)
     if (isinstance(samples, bool) or not isinstance(samples, Integral)
             or not MIN_SAMPLES <= samples <= MAX_SAMPLES):
         raise ValueError(f"Sample count must be an integer from {MIN_SAMPLES} to {MAX_SAMPLES}")
@@ -30,11 +31,11 @@ def write_demo(path, samples):
         raise
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("output", type=Path)
     parser.add_argument("--samples", type=int, default=1080)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         write_demo(args.output, args.samples)
     except (OSError, ValueError) as exc:

@@ -5,8 +5,9 @@ import math
 from itertools import chain
 from pathlib import Path
 
+from config import DEFAULT_CONFIG
 
-MAX_SAMPLES = 360 * 60 * 10
+MAX_SAMPLES = DEFAULT_CONFIG.max_samples
 SIGNAL_NAMES = {"ECG", "SIGNAL", "AMPLITUDE"}
 INDEX_NAMES = {"TIME", "TIMESTAMP", "TIME (S)", "TIME (MS)", "TIME_S", "TIME_MS",
                "INDEX", "SAMPLE", "SAMPLES", "SAMPLE INDEX", "SAMPLE_INDEX", "SAMPLE #"}

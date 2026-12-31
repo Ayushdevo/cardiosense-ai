@@ -8,8 +8,11 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from PIL import Image
 
+from config import DEFAULT_CONFIG
 
-def render_ecg_plot(signal, peaks, heart_rate):
+
+def render_ecg_plot(signal, peaks, heart_rate, *, config=None):
+    cfg = DEFAULT_CONFIG if config is None else config
     if np.ma.is_masked(signal):
         raise ValueError("Plot signal must not contain masked samples")
     if isinstance(signal, (list, tuple)) and any(
@@ -35,19 +38,24 @@ def render_ecg_plot(signal, peaks, heart_rate):
             or not isinstance(heart_rate, Real) or not math.isfinite(heart_rate) or heart_rate < 0):
         raise ValueError("Heart rate must be finite and nonnegative")
     signal = samples
-    figure = Figure(figsize=(8, 3))
+    figure = Figure(figsize=cfg.plot_figsize)
     try:
         axis = figure.subplots()
-        window = signal[:500]
-        axis.plot(window, color="royalblue", label="ECG Signal")
+        window = signal[:cfg.plot_window_samples]
+        axis.plot(window, color=cfg.plot_color, label="ECG Signal")
         visible_peaks = [peak for peak in peaks if 0 <= peak < len(window)]
         if visible_peaks:
-            axis.plot(visible_peaks, [signal[peak] for peak in visible_peaks], "ro", markersize=5)
+            axis.plot(
+                visible_peaks,
+                [signal[peak] for peak in visible_peaks],
+                "ro",
+                markersize=cfg.plot_peak_marker_size,
+            )
         bpm_label = f"{heart_rate} BPM" if heart_rate is not None else "-- BPM"
         axis.set_title(f"ECG Signal ({bpm_label})", fontsize=13)
         axis.set_xlabel("Sample")
         axis.set_ylabel("Amplitude")
-        axis.grid(alpha=0.3)
+        axis.grid(alpha=cfg.plot_grid_alpha)
         figure.tight_layout()
         with BytesIO() as output:
             FigureCanvasAgg(figure).print_png(output)

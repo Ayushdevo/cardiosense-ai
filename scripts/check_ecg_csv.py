@@ -10,8 +10,16 @@ from ecg_csv import MAX_SAMPLES, read_samples
 
 def inspect_samples(samples, min_samples, sampling_rate_hz):
     count = len(samples)
-    mean = sum(samples) / count
-    variance = sum((x - mean) ** 2 for x in samples) / count
+    scale = max(abs(x) for x in samples)
+    if scale == 0:
+        mean = 0.0
+        std = 0.0
+    else:
+        scaled = [x / scale for x in samples]
+        scaled_mean = sum(scaled) / count
+        variance = sum((v - scaled_mean) ** 2 for v in scaled) / count
+        mean = scaled_mean * scale
+        std = math.sqrt(variance) * scale
     window = samples[:min_samples]
     return {
         "samples": count,
@@ -21,7 +29,7 @@ def inspect_samples(samples, min_samples, sampling_rate_hz):
         "min": round(min(samples), 6),
         "max": round(max(samples), 6),
         "mean": round(mean, 6),
-        "std": round(math.sqrt(variance), 6),
+        "std": round(std, 6),
         "window_has_variation": min(window) != max(window),
         "model_run": False,
     }
@@ -61,7 +69,7 @@ def main(argv=None):
     if args.json:
         report = inspect_samples(samples, args.min_samples, args.sampling_rate)
         report["status"] = "ok"
-        print(json.dumps(report, indent=2))
+        print(json.dumps(report, indent=2, allow_nan=False))
         return 0
     print(f"CSV passed basic checks with {len(samples)} numeric ECG samples. No model was run.")
     return 0

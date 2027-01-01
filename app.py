@@ -11,7 +11,7 @@ from flask import Flask, request, jsonify, render_template_string
 from scipy.signal import find_peaks
 from PIL import Image
 
-from config import DEFAULT_CONFIG
+from config import load_config
 from ecg_csv import read_samples
 from ecg_processing import binary_probability, prepare_signal
 from ecg_plot import render_ecg_plot
@@ -23,11 +23,12 @@ from ecg_plot import render_ecg_plot
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", DEFAULT_CONFIG.tf_cpp_min_log_level)
+CONFIG = load_config()
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", CONFIG.tf_cpp_min_log_level)
 
 import tensorflow as tf
 
-if DEFAULT_CONFIG.force_cpu:
+if CONFIG.force_cpu:
     try:
         tf.config.set_visible_devices([], "GPU")
     except RuntimeError:
@@ -48,7 +49,7 @@ model = tf.keras.models.load_model(
 
 # Required by Flask/Vercel.
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = DEFAULT_CONFIG.max_upload_bytes  # 10 MB
+app.config["MAX_CONTENT_LENGTH"] = CONFIG.max_upload_bytes
 
 
 # --------------------------------------------------
@@ -146,7 +147,7 @@ def _analyze_ecg(filepath):
     except ValueError as exc:
         raise RuntimeError("The ECG model could not produce a valid prediction") from exc
 
-    threshold = DEFAULT_CONFIG.decision_threshold
+    threshold = CONFIG.decision_threshold
     result = "Abnormal" if prediction > threshold else "Normal"
     confidence = (
         prediction * 100
@@ -157,18 +158,18 @@ def _analyze_ecg(filepath):
     signal = np.asarray(signal).reshape(-1)
     peaks, _ = find_peaks(
         signal,
-        distance=DEFAULT_CONFIG.peak_distance,
-        height=DEFAULT_CONFIG.peak_height,
+        distance=CONFIG.peak_distance,
+        height=CONFIG.peak_height,
     )
 
     heart_rate = None
     if len(peaks) > 1:
-        mean_rr = float(np.mean(np.diff(peaks))) / DEFAULT_CONFIG.sampling_rate_hz
+        mean_rr = float(np.mean(np.diff(peaks))) / CONFIG.sampling_rate_hz
         if mean_rr > 0:
             heart_rate = int(round(60 / mean_rr))
 
     try:
-        plot = render_ecg_plot(signal, peaks, heart_rate)
+        plot = render_ecg_plot(signal, peaks, heart_rate, config=CONFIG)
     except ValueError as exc:
         raise RuntimeError("ECG plot rendering failed") from exc
 
@@ -263,7 +264,7 @@ PAGE = """
 
   <form action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
     <label for="ecg-file">ECG recording (CSV)</label>
-    <p id="upload-help">Choose a CSV with a header and at least {{ model_samples }} numeric samples. Maximum request size: 10 MB.</p>
+    <p id="upload-help">Choose a CSV with a header and at least {{ model_samples }} numeric samples. Maximum request size: {{ max_upload_limit }}.</p>
     <input id="ecg-file" aria-describedby="upload-help" type="file" name="file" accept=".csv,text/csv" required>
     <button type="submit">🔍 Analyze ECG</button>
   </form>
@@ -281,7 +282,7 @@ PAGE = """
       </p>
       <p>{{ result.advice }}</p>
       {% if result.plot %}
-        <img src="{{ result.plot }}" alt="Plot of the first 500 ECG samples or fewer if the recording is shorter">
+        <img src="{{ result.plot }}" alt="Plot of the first {{ plot_window_samples }} ECG samples or fewer if the recording is shorter">
       {% endif %}
     </section>
   {% endif %}
@@ -306,9 +307,22 @@ def protect_analysis_response(response):
     return response
 
 
+def _format_upload_limit(num_bytes):
+    if num_bytes % (1024 * 1024) == 0:
+        return f"{num_bytes // (1024 * 1024)} MB"
+    if num_bytes % 1024 == 0:
+        return f"{num_bytes // 1024} KB"
+    return f"{num_bytes} bytes"
+
+
 @app.context_processor
 def upload_requirements():
-    return {"model_samples": model.input_shape[1]}
+    limit = app.config.get("MAX_CONTENT_LENGTH") or CONFIG.max_upload_bytes
+    return {
+        "model_samples": model.input_shape[1],
+        "max_upload_limit": _format_upload_limit(limit),
+        "plot_window_samples": CONFIG.plot_window_samples,
+    }
 
 
 @app.get("/")
@@ -385,7 +399,8 @@ def malformed_request(_error):
 
 @app.errorhandler(413)
 def file_too_large(_error):
-    message = "File exceeds the 10 MB upload limit."
+    limit = app.config.get("MAX_CONTENT_LENGTH") or CONFIG.max_upload_bytes
+    message = f"File exceeds the {_format_upload_limit(limit)} upload limit."
     if request.path == "/analyze":
         return render_template_string(PAGE, error=message), 413
     return jsonify({"error": message}), 413
@@ -394,7 +409,7 @@ def file_too_large(_error):
 # Local development only. Vercel imports `app` directly.
 if __name__ == "__main__":
     app.run(
-        host="0.0.0.0",
-        port=int(os.environ.get("PORT", "8000")),
+        host=CONFIG.default_host,
+        port=CONFIG.default_port,
         debug=False
     )

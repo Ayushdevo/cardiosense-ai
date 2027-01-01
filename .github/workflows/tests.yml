@@ -9,7 +9,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      GRADIO_ANALYTICS_ENABLED: 'False'
       TF_NUM_INTRAOP_THREADS: '1'
       TF_NUM_INTEROP_THREADS: '1'
     steps:

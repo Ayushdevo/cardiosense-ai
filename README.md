@@ -33,8 +33,18 @@ CardioSense AI analyzes uploaded ECG CSV signals using a Convolutional Neural Ne
 CardioSense-AI/
 │
 ├── app.py
+├── config.py
 ├── ecg_cnn_model.h5
+├── ecg_csv.py
+├── ecg_plot.py
+├── ecg_processing.py
+├── scripts/
+│   ├── check_ecg_csv.py
+│   └── generate_demo_csv.py
+├── tests/
 ├── requirements.txt
+├── requirements-dev.txt
+├── runtime.txt
 ├── render.yaml
 └── README.md
 ~~~
@@ -67,12 +77,21 @@ Generate a demo without using any personal ECG data:
 ```bash
 python scripts/generate_demo_csv.py demo.csv
 python -m scripts.check_ecg_csv demo.csv
+python -m scripts.check_ecg_csv demo.csv --sampling-rate 360 --json
 ```
 
-The local preflight checks format, sample count and basic variation without loading the model. It cannot confirm recording quality or clinical validity. Upload `demo.csv` in the browser or use the API below. This waveform only
+The local preflight checks format, sample count and basic variation without loading the model. Pass `--json` to emit validation and summary statistics (sample count, duration, min, max, mean, standard deviation, and window variation), and `--sampling-rate` to set the sampling rate in Hz used for duration estimation. It cannot confirm recording quality or clinical validity. Upload `demo.csv` in the browser or use the API below. This waveform only
 exercises the upload workflow; its model result is not clinically meaningful.
 
 ## HTTP API
+
+Health check:
+
+```bash
+curl http://127.0.0.1:8000/api/health
+```
+
+Returns `{"status": "ok", "model_loaded": true}` when the server and model are ready.
 
 Submit the same header-bearing CSV accepted by the form:
 
@@ -84,6 +103,19 @@ A successful response contains `result`, `confidence` (percent for the returned
 class), `heart_rate` (BPM or null), `advice`, and `plot` (a PNG data URI).
 The endpoint returns JSON errors with HTTP 400 for an invalid recording, 413
 for a request over 10 MB, and 500 for an analysis failure.
+
+## Configuration
+
+Shared defaults live in `config.py` (`CardioSenseConfig` / `DEFAULT_CONFIG`),
+including sampling rate (`360.0` Hz), sample limits (`400`–`216000`), max
+upload size (`10` MB), decision threshold (`0.5`), peak detection parameters,
+and plot styling. `config.load_config()` also accepts `CARDIOSENSE_*`
+environment variable overrides (`CARDIOSENSE_SAMPLING_RATE_HZ`,
+`CARDIOSENSE_MAX_SAMPLES`, `CARDIOSENSE_MIN_SAMPLES`,
+`CARDIOSENSE_MAX_UPLOAD_BYTES`, `CARDIOSENSE_DECISION_THRESHOLD`,
+`CARDIOSENSE_PEAK_DISTANCE`, `CARDIOSENSE_PEAK_HEIGHT`,
+`CARDIOSENSE_PLOT_WINDOW_SAMPLES`, `CARDIOSENSE_HOST`, `PORT`,
+`CARDIOSENSE_FORCE_CPU`, and `TF_CPP_MIN_LOG_LEVEL`).
 
 ## Development checks
 

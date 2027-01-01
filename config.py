@@ -2,9 +2,19 @@
 
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass
+from numbers import Integral, Real
 from typing import Mapping, Optional
+
+
+def _is_strict_int(value: object) -> bool:
+    return not isinstance(value, bool) and isinstance(value, Integral)
+
+
+def _is_finite_real(value: object) -> bool:
+    return not isinstance(value, bool) and isinstance(value, Real) and math.isfinite(value)
 
 
 @dataclass(frozen=True)
@@ -30,28 +40,37 @@ class CardioSenseConfig:
     tf_cpp_min_log_level: str = "2"
 
     def __post_init__(self) -> None:
-        if self.sampling_rate_hz <= 0:
-            raise ValueError("sampling_rate_hz must be positive")
-        if self.min_samples < 2:
-            raise ValueError("min_samples must be at least 2")
-        if self.max_samples < self.min_samples:
-            raise ValueError("max_samples must be greater than or equal to min_samples")
-        if self.max_upload_bytes < 1024:
-            raise ValueError("max_upload_bytes must be at least 1024 bytes")
-        if not 0.0 < self.decision_threshold < 1.0:
-            raise ValueError("decision_threshold must be strictly between 0 and 1")
-        if self.peak_distance < 1:
-            raise ValueError("peak_distance must be at least 1")
-        if self.plot_window_samples < 10:
-            raise ValueError("plot_window_samples must be at least 10")
-        if self.plot_figsize_width <= 0 or self.plot_figsize_height <= 0:
-            raise ValueError("plot figure dimensions must be positive")
-        if not 0.0 <= self.plot_grid_alpha <= 1.0:
-            raise ValueError("plot_grid_alpha must be between 0 and 1")
-        if self.plot_peak_marker_size <= 0:
-            raise ValueError("plot_peak_marker_size must be positive")
-        if not 1 <= self.default_port <= 65535:
-            raise ValueError("default_port must be between 1 and 65535")
+        if not _is_finite_real(self.sampling_rate_hz) or self.sampling_rate_hz <= 0:
+            raise ValueError("sampling_rate_hz must be a positive finite number")
+        if not _is_strict_int(self.min_samples) or self.min_samples < 2:
+            raise ValueError("min_samples must be an integer >= 2")
+        if not _is_strict_int(self.max_samples) or self.max_samples < self.min_samples:
+            raise ValueError("max_samples must be an integer greater than or equal to min_samples")
+        if not _is_strict_int(self.max_upload_bytes) or self.max_upload_bytes < 1024:
+            raise ValueError("max_upload_bytes must be an integer >= 1024 bytes")
+        if not _is_finite_real(self.decision_threshold) or not 0.0 < self.decision_threshold < 1.0:
+            raise ValueError("decision_threshold must be a finite number strictly between 0 and 1")
+        if not _is_strict_int(self.peak_distance) or self.peak_distance < 1:
+            raise ValueError("peak_distance must be an integer >= 1")
+        if not _is_finite_real(self.peak_height):
+            raise ValueError("peak_height must be a finite number")
+        if not _is_strict_int(self.plot_window_samples) or self.plot_window_samples < 10:
+            raise ValueError("plot_window_samples must be an integer >= 10")
+        if (
+            not _is_finite_real(self.plot_figsize_width)
+            or not _is_finite_real(self.plot_figsize_height)
+            or self.plot_figsize_width <= 0
+            or self.plot_figsize_height <= 0
+        ):
+            raise ValueError("plot figure dimensions must be positive finite numbers")
+        if not _is_finite_real(self.plot_grid_alpha) or not 0.0 <= self.plot_grid_alpha <= 1.0:
+            raise ValueError("plot_grid_alpha must be a finite number between 0 and 1")
+        if not _is_finite_real(self.plot_peak_marker_size) or self.plot_peak_marker_size <= 0:
+            raise ValueError("plot_peak_marker_size must be a positive finite number")
+        if not _is_strict_int(self.default_port) or not 1 <= self.default_port <= 65535:
+            raise ValueError("default_port must be an integer between 1 and 65535")
+        if not isinstance(self.force_cpu, bool):
+            raise ValueError("force_cpu must be a boolean")
         if self.tf_cpp_min_log_level not in {"0", "1", "2", "3"}:
             raise ValueError("tf_cpp_min_log_level must be one of '0', '1', '2', '3'")
 

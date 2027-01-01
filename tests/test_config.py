@@ -17,23 +17,56 @@ def test_default_config_values():
     "kwargs",
     [
         {"sampling_rate_hz": 0},
+        {"sampling_rate_hz": float("nan")},
+        {"sampling_rate_hz": float("inf")},
+        {"sampling_rate_hz": True},
         {"min_samples": 1},
+        {"min_samples": 400.5},
         {"min_samples": 500, "max_samples": 400},
+        {"max_samples": 1000.5},
         {"max_upload_bytes": 100},
+        {"max_upload_bytes": 2048.5},
         {"decision_threshold": 0.0},
         {"decision_threshold": 1.0},
+        {"decision_threshold": float("nan")},
         {"peak_distance": 0},
+        {"peak_distance": True},
+        {"peak_height": float("nan")},
+        {"peak_height": float("inf")},
+        {"peak_height": False},
         {"plot_window_samples": 5},
+        {"plot_window_samples": 20.5},
         {"plot_figsize_width": 0},
+        {"plot_figsize_width": float("inf")},
+        {"plot_figsize_height": float("nan")},
         {"plot_grid_alpha": 1.5},
+        {"plot_grid_alpha": float("nan")},
+        {"plot_grid_alpha": True},
         {"plot_peak_marker_size": 0},
+        {"plot_peak_marker_size": float("inf")},
         {"default_port": 70000},
+        {"default_port": True},
+        {"force_cpu": "true"},
         {"tf_cpp_min_log_level": "9"},
     ],
 )
 def test_invalid_config_rejected(kwargs):
     with pytest.raises(ValueError):
         CardioSenseConfig(**kwargs)
+
+
+@pytest.mark.parametrize(
+    "env",
+    [
+        {"CARDIOSENSE_SAMPLING_RATE_HZ": "nan"},
+        {"CARDIOSENSE_SAMPLING_RATE_HZ": "inf"},
+        {"CARDIOSENSE_DECISION_THRESHOLD": "nan"},
+        {"CARDIOSENSE_PEAK_HEIGHT": "-inf"},
+    ],
+)
+def test_load_config_rejects_nonfinite_env_values(env):
+    with pytest.raises(ValueError):
+        load_config(env)
 
 
 def test_load_config_env_overrides():

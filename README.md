@@ -1,10 +1,10 @@
-# ❤️ CardioSense AI v2
+# ❤️ CardioSense AI v3
 
-### Modern Explainable, Uncertainty-Aware ECG AI Research & Decision-Support Toolkit
+### Frontier Explainable, Deliberative & Uncertainty-Aware ECG AI Toolkit
 
 [![CI](https://github.com/Ayushdevo/cardiosense-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/Ayushdevo/cardiosense-ai/actions/workflows/tests.yml)
-![Python](https://img.shields.io/badge/python-3.9%20%7C%203.11-blue)
-![Version](https://img.shields.io/badge/version-2.0.0-0ea5e9)
+![Python](https://img.shields.io/badge/python-3.9%20%7C%203.11%20%7C%203.12-blue)
+![Version](https://img.shields.io/badge/version-3.0.0-0ea5e9)
 ![HL7 FHIR](https://img.shields.io/badge/interop-FHIR%20R4-22c55e)
 
 CardioSense AI analyzes uploaded ECG CSV signals using a Convolutional Neural Network (`ecg_cnn_model.h5`) and now ships a modular **v2.0 AI architecture** showcasing modern developments in cardiac AI: explainability (XAI), conformal uncertainty quantification, signal-quality gating, HRV/morphology analytics, reference Selective State-Space (Mamba) & RoPE-Transformer models, foundation-model primitives, multi-lead processing, edge quantization, federated learning with differential privacy, drift/fairness monitoring, and HL7 FHIR R4 interoperability.
@@ -13,7 +13,18 @@ CardioSense AI analyzes uploaded ECG CSV signals using a Convolutional Neural Ne
 
 ---
 
-## 🚀 What's New in v2.0
+## ✨ What's New in v3.0 (Late-2026 / 2027 Frontier)
+
+| Pillar | Highlights | Guide |
+| --- | --- | --- |
+| **Test-Time Compute & PRM** | Adaptive compute allocation (`fast_path` → `deep_deliberation`), multi-view consensus, Process-Reward step verification, longitudinal trajectory diffs | [`docs/REASONING_TEST_TIME_COMPUTE.md`](docs/REASONING_TEST_TIME_COMPUTE.md) |
+| **Mamba-2 SSD, xLSTM, GQA & MLA** | Semiseparable SSD matrix duality, stabilized exponential-gated `sLSTM`/`mLSTM`, windowed GQA, latent KV MLA, and `ConvNeXt → SSD → GQA` hybrid block | [`docs/MAMBA2_XLSTM_MLA.md`](docs/MAMBA2_XLSTM_MLA.md) |
+| **Flow Matching & Diffusion** | OT Conditional Flow Matching (Euler/RK2 midpoint ODEs), cosine DDPM/DDIM reverse step, 7-profile parametric ECG synthesizer, MMD² & privacy NN check | [`docs/FLOW_MATCHING_DIFFUSION.md`](docs/FLOW_MATCHING_DIFFUSION.md) |
+| **Agentic Copilot & API v3** | Stateful tool-calling loop, draft FHIR R4 `ServiceRequest` EHR trigger, structural/systemic screening concepts, `/api/v3/{frontier,synthesize,compare,reason}` | [`docs/CLINICAL_AGENTS_V3.md`](docs/CLINICAL_AGENTS_V3.md) |
+
+---
+
+## 🚀 Foundation Capabilities (v2.0)
 
 | Pillar | Highlights | Module / Guide |
 | --- | --- | --- |

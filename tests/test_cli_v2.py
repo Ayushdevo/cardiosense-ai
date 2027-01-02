@@ -19,4 +19,4 @@ def test_cli_scripts_run_cleanly(capsys):
     assert card_main(["--format", "json"]) == 0
     captured = capsys.readouterr()
     parsed = json.loads(captured.out)
-    assert parsed["version"] == "2.0.0"
+    assert parsed["version"] == "3.0.0"

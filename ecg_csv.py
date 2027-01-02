@@ -22,6 +22,8 @@ def _numeric_label(label):
 
 
 def _read_rows(stream):
+    if not hasattr(stream, "readable"):
+        stream = io.BytesIO(stream.read())
     reader = io.TextIOWrapper(stream, encoding="latin1", newline="")
     try:
         first_line = reader.readline().removeprefix("ï»¿")

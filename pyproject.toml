@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cardiosense-ai"
+version = "2.0.0"
+description = "Modern ECG AI research and decision-support toolkit with XAI, conformal uncertainty, SSM/Transformer references, and HL7 FHIR R4 interoperability."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Ayush Tiwari", email = "ayushtiwaridsai@gmail.com" }]
+keywords = ["ecg", "cardiology", "explainable-ai", "conformal-prediction", "mamba", "fhir"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]

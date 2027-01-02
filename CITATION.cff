@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "CardioSense AI v2: Explainable, Uncertainty-Aware ECG AI Research Toolkit"
+message: "If you use this software in educational or research projects, please cite it."
+type: software
+authors:
+  - family-names: Tiwari
+    given-names: Ayush
+    affiliation: "IIT Guwahati"
+version: 2.0.0
+date-released: 2027-01-02
+repository-code: "https://github.com/Ayushdevo/cardiosense-ai"
+keywords:
+  - electrocardiogram
+  - explainable-ai
+  - conformal-prediction
+  - state-space-models
+  - federated-learning
+  - fhir

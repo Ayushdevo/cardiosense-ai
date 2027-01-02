@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Dict
 
+from cardiosense import __version__
 from cardiosense.clinical.schema import SAFETY_DISCLAIMER
 from cardiosense.models.registry import list_models
 
@@ -12,7 +13,7 @@ def build_model_card_data() -> Dict[str, object]:
     """Return structured JSON-serializable model card metadata for CardioSense AI."""
     return {
         "model_name": "CardioSense AI",
-        "version": "2.0.0",
+        "version": __version__,
         "primary_model": "ecg_cnn_model.h5 (1D CNN binary classifier)",
         "intended_use": "Educational demos, signal-processing research, and AI transparency showcase.",
         "out_of_scope_use": [

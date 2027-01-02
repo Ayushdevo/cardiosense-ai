@@ -8,6 +8,10 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12']
     env:
       GRADIO_ANALYTICS_ENABLED: 'False'
       TF_NUM_INTRAOP_THREADS: '1'
@@ -16,7 +20,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python-version }}
           cache: pip
       - run: python -m pip install -r requirements-dev.txt
+      - run: python -m compileall -q cardiosense scripts app.py
       - run: python -m pytest -q

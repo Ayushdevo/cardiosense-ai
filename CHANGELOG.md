@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.0.0] — 2027-01-02
+### Added
+- **`cardiosense.reasoning`**: Adaptive test-time compute budget allocator, multi-view deliberative consensus, Process-Reward Model (PRM) step verifier, and longitudinal ECG trajectory comparator.
+- **`cardiosense.models` (v3 frontier)**: Reference `Mamba2SSDBlock` (Structured State-Space Duality), `sLSTMCell1D` & `mLSTMBlock1D` (xLSTM), `GroupedQueryAttention1D` (GQA + sliding window), `MultiHeadLatentAttention1D` (MLA), and `HybridECGFrontierBlock`.
+- **`cardiosense.generative`**: Conditional Flow Matching (OT linear path, MSE loss, Euler & RK2 midpoint ODE samplers), cosine-schedule 1D DDPM/DDIM diffusion, 7-profile parametric ECG synthesizer, and RBF-MMD² / nearest-neighbor memorization checks.
+- **`cardiosense.screening`**: Research pathway metadata schemas (Occlusion MI, LVSD, cardiac amyloidosis, pulmonary hypertension) and draft HL7 FHIR R4 `ServiceRequest` EHR trigger builder.
+- **`cardiosense.agent` & API v3**: Tool-calling deliberative ECG copilot (`/api/v3/frontier`, `/api/v3/synthesize`, `/api/v3/compare`, `/api/v3/reason`).
+- **CLIs & Docs**: `run_reasoning_agent.py`, `demo_flow_matching.py`, `compare_v3_architectures.py`, `synthesize_ecg_cli.py`, and four v3 architecture guides in `docs/`.
+
 ## [2.0.0] — 2027-01-02
 ### Added
 - **`cardiosense.signal`**: Butterworth bandpass/highpass/lowpass, 50/60 Hz notch, median baseline, Savitzky-Golay smoothing, polyphase resampling, MAD/z-score normalization, Welch PSD profiles, Ricker CWT wavelets, rhythm screening flags, and configurable denoising presets.

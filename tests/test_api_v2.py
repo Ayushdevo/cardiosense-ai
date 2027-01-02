@@ -37,7 +37,7 @@ def test_api_v2_meta_and_dashboard():
     client = _make_client()
     assert client.get("/dashboard").status_code == 200
     caps = client.get("/api/v2/capabilities").get_json()
-    assert caps["version"] == "2.0.0"
+    assert caps["version"] == "3.0.0"
     assert client.get("/api/v2/models").get_json()["count"] >= 5
     assert "CardioSense AI" in client.get("/api/v2/model-card").get_json()["model_name"]
     assert client.get("/api/v2/metrics").get_json()["telemetry"]["count"] == 0

@@ -1,4 +1,4 @@
-# Model Card — CardioSense AI (v2.0.0)
+# Model Card — CardioSense AI (v3.0.0)
 
 > **Safety notice:** Educational and research use only. CardioSense AI is not a medical device and cannot diagnose, treat, or exclude any heart condition. Always seek evaluation by a qualified healthcare professional for symptoms or concerns.
 

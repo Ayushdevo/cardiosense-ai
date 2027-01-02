@@ -1,192 +1,138 @@
-# ❤️ CardioSense AI
+# ❤️ CardioSense AI v2
 
-### Deep Learning-Based ECG Analysis System
+### Modern Explainable, Uncertainty-Aware ECG AI Research & Decision-Support Toolkit
 
-CardioSense AI analyzes uploaded ECG CSV signals using a Convolutional Neural Network (CNN), estimates heart rate, and plots the waveform in a Flask web interface.
+[![CI](https://github.com/Ayushdevo/cardiosense-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/Ayushdevo/cardiosense-ai/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.9%20%7C%203.11-blue)
+![Version](https://img.shields.io/badge/version-2.0.0-0ea5e9)
+![HL7 FHIR](https://img.shields.io/badge/interop-FHIR%20R4-22c55e)
 
----
+CardioSense AI analyzes uploaded ECG CSV signals using a Convolutional Neural Network (`ecg_cnn_model.h5`) and now ships a modular **v2.0 AI architecture** showcasing modern developments in cardiac AI: explainability (XAI), conformal uncertainty quantification, signal-quality gating, HRV/morphology analytics, reference Selective State-Space (Mamba) & RoPE-Transformer models, foundation-model primitives, multi-lead processing, edge quantization, federated learning with differential privacy, drift/fairness monitoring, and HL7 FHIR R4 interoperability.
 
-## 🔥 Features
-
-* 🧠 AI-based ECG Classification (Normal / Abnormal)
-* ❤️ Heart Rate (BPM) Calculation using R-Peak Detection
-* 📈 ECG Waveform Visualization with Peak Marking
-* 🌐 Interactive Web Interface (Flask)
+> **⚠️ Safety Disclaimer:** Educational and research use only. CardioSense AI is **not** a medical device and cannot diagnose, treat, or exclude any heart condition. Reference next-gen architectures are untrained architectural demonstrations, and conformal margins default to conservative proxies until site-specific cohort calibration.
 
 ---
 
-## 🛠️ Tech Stack
+## 🚀 What's New in v2.0
 
-* Python
-* TensorFlow / Keras (Deep Learning)
-* Flask (Web Interface)
-* Pandas, NumPy (Data Processing)
-* SciPy (Signal Processing)
-* Matplotlib (Visualization)
-* Render (Deployment)
-* GitHub (Version Control)
+| Pillar | Highlights | Module / Guide |
+| --- | --- | --- |
+| **Signal Conditioning** | Zero-phase Butterworth bandpass/HP/LP, 50/60 Hz notch, median baseline, Savitzky-Golay, polyphase resampling, MAD normalization, Welch PSD, Ricker CWT wavelets, presets | `cardiosense.signal` |
+| **Signal Quality Gate** | Composite SQI (0–1), SNR, kurtosis/skewness, drift, EMG noise, flatline/saturation, jump discontinuities, polarity check, rolling timeline, noise simulators | `cardiosense.quality` |
+| **HRV & Morphology** | Pan-Tompkins QRS detector, ectopic RR filter, time/frequency (Lomb-Scargle)/nonlinear (Poincare, Sample Entropy) HRV, PR/QRS/QT/QTc heuristics, morphology correlation | `cardiosense.hrv` |
+| **Explainable AI (XAI)** | 1D Occlusion Sensitivity, Integrated Gradients, Input×Grad, SmoothGrad, deletion/insertion AUC faithfulness, counterfactual search, consensus, heatmap overlays | [`docs/EXPLAINABILITY.md`](docs/EXPLAINABILITY.md) |
+| **Conformal Uncertainty** | Temperature scaling, ECE/MCE/Brier, split & adaptive conformal prediction, MC Dropout entropy/MI, Mahalanobis OOD detector, deep ensemble disagreement, abstention policy | [`docs/CONFORMAL_PREDICTION.md`](docs/CONFORMAL_PREDICTION.md) |
+| **Next-Gen Architectures** | Reference Selective/Bidirectional SSM (`ECG-Mamba` style), 1D Patch Embed + RoPE, SwiGLU Transformer, ConvNeXt-1D, Sparse Top-K MoE, LoRA adapter, KV-cache, Keras SE-ResNet1D/Transformer/Conv-BiGRU builders, FLOPs | [`docs/STATE_SPACE_MODELS.md`](docs/STATE_SPACE_MODELS.md) |
+| **Foundation Toolkit** | SSL augmentations, MAE-1D masking/loss, ECG-CLIP InfoNCE loss, few-shot prototypes, embedding retrieval bank, quantile tokenizer, LLM prompt builder, ECG-Age gap | [`docs/FOUNDATION_MODELS.md`](docs/FOUNDATION_MODELS.md) |
+| **Multi-Lead ECG** | 12-lead derivations, Einthoven/Goldberger checks, multi-lead CSV parser, QRS electrical axis, SVD eigen-leads, cross-lead attention pooling, stacked strip plots | [`docs/MULTILEAD_ECG.md`](docs/MULTILEAD_ECG.md) |
+| **Edge AI & Compression** | Symmetric/affine INT8 quantization, SQNR error metrics, pruning, distillation loss, latency benchmarks, TFLite export helper, edge manifests | [`docs/EDGE_DEPLOYMENT.md`](docs/EDGE_DEPLOYMENT.md) |
+| **Federated & Privacy** | FedAvg/FedProx, L2 clipping, DP Gaussian noise, privacy accountant, pairwise secure aggregation demo, PHI metadata scrubber | [`docs/FEDERATED_LEARNING.md`](docs/FEDERATED_LEARNING.md) |
+| **Clinical & FHIR R4** | Safety-first triage tiering, grounded narrative summaries, HL7 FHIR R4 `Bundle` (`Observation` + `DiagnosticReport` with LOINC codes), SHA-256 PHI-free audit records | [`docs/FHIR_INTEGRATION.md`](docs/FHIR_INTEGRATION.md) |
+| **Monitoring & Fairness** | PSI/KS drift detection, thread-safe telemetry ring buffer, subgroup TPR/FPR parity & equalized odds gap, operational alerts, schema contracts, Model Card generator | [`docs/MONITORING_FAIRNESS.md`](docs/MONITORING_FAIRNESS.md) |
+| **Agentic Pipeline & UI** | Auditable step-by-step pipeline with timing traces & reflection checks, REST API v2 (`/api/v2/*`), and modern `/dashboard` research studio UI | [`docs/API_V2.md`](docs/API_V2.md) |
+
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the Mermaid pipeline diagram and [`MODEL_CARD.md`](MODEL_CARD.md) for transparency details.
 
 ---
 
-## 📂 Project Structure
-~~~
-CardioSense-AI/
-│
-├── app.py
-├── ecg_cnn_model.h5
-├── requirements.txt
-├── render.yaml
-└── README.md
-~~~
----
-
-## ⚙️ Installation (Run Locally)
+## ⚙️ Quickstart (Local)
 
 ```bash
 git clone https://github.com/Ayushdevo/cardiosense-ai.git
 cd cardiosense-ai
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python app.py
 ```
 
-Open in browser:
-http://127.0.0.1:8000/
+- Classic Upload UI: `http://127.0.0.1:8000/`
+- **v2 Research Studio Dashboard:** `http://127.0.0.1:8000/dashboard`
+- REST API v2 docs: [`docs/API_V2.md`](docs/API_V2.md)
 
-`PORT` overrides the default port of 8000. The model is loaded relative to
-`app.py`, so startup also works when the process has a different working directory.
+### Docker
+```bash
+docker build -t cardiosense-ai:v2 .
+docker run -p 8000:8000 cardiosense-ai:v2
+```
 
-The selected ECG column must contain at least 400 finite numeric samples with
-some variation. Missing, infinite, text, and constant samples are rejected;
-removing gaps silently would change the waveform's sample timing. Use one
-file per request, with the same number of fields on every row.
+---
 
-## Try a synthetic recording
-
-Generate a demo without using any personal ECG data:
+## 🧪 CLI Toolkit (`scripts/`)
 
 ```bash
+# 1. Generate synthetic ECG (no personal data)
 python scripts/generate_demo_csv.py demo.csv
-python -m scripts.check_ecg_csv demo.csv
+
+# 2. Run basic CSV preflight
+python -m scripts.check_ecg_csv demo.csv --json
+
+# 3. Run full v2 analysis pipeline (with XAI + FHIR R4 bundle)
+python -m scripts.analyze_ecg_cli demo.csv --no-model --include-xai --include-fhir
+
+# 4. Benchmark reference SSM, Transformer, MoE, and LoRA blocks
+python -m scripts.benchmark_models --seq-len 400 --runs 5
+
+# 5. Evaluate split conformal prediction coverage
+python -m scripts.evaluate_conformal --samples 500 --alpha 0.10
+
+# 6. Simulate differentially private federated learning
+python -m scripts.simulate_federated --rounds 5 --clients 4
+
+# 7. INT8 quantization & magnitude pruning demo
+python -m scripts.quantize_demo --sparsity 0.5
+
+# 8. Distribution drift check (PSI & KS-test)
+python -m scripts.drift_check --shift 0.8
+
+# 9. Generate Model Card
+python -m scripts.generate_model_card --format markdown
 ```
 
-The local preflight checks format, sample count and basic variation without loading the model. It cannot confirm recording quality or clinical validity. Upload `demo.csv` in the browser or use the API below. This waveform only
-exercises the upload workflow; its model result is not clinically meaningful.
+---
 
-## HTTP API
+## 🔌 HTTP API
 
-Submit the same header-bearing CSV accepted by the form:
+Legacy endpoints remain 100% backwards-compatible:
+- `GET /` — Classic HTML upload form
+- `POST /analyze` — HTML analysis response
+- `POST /api/analyze` — JSON response (`result`, `confidence`, `heart_rate`, `advice`, `plot`)
+- `GET /api/health` — Health & model status
+
+New **v2 API endpoints**:
+- `GET /api/v2/capabilities`
+- `GET /api/v2/models`
+- `GET /api/v2/model-card`
+- `GET /api/v2/metrics`
+- `POST /api/v2/quality`
+- `POST /api/v2/analyze` (`denoise_preset`, `include_xai`, `include_fhir`, `sampling_rate_hz`)
+- `POST /api/v2/fhir`
+
+---
+
+## ✅ Tests & CI
 
 ```bash
-curl -F 'file=@demo.csv' http://127.0.0.1:8000/api/analyze
-```
-
-A successful response contains `result`, `confidence` (percent for the returned
-class), `heart_rate` (BPM or null), `advice`, and `plot` (a PNG data URI).
-The endpoint returns JSON errors with HTTP 400 for an invalid recording, 413
-for a request over 10 MB, and 500 for an analysis failure.
-
-## Development checks
-
-```bash
-pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Tests cover model startup, signal validation, concurrent plot isolation,
-probability validation, and a prediction using the checked-in CNN. Errors shown
-in the interface omit internal paths and stack traces; server logs retain the
-details needed to debug failures.
+Tests verify signal filtering, SQI grading, QRS/HRV/morphology, XAI occlusion/IG/faithfulness, conformal coverage guarantees, SSM/Transformer/MoE/LoRA/ConvNeXt blocks, foundation SSL objectives, multi-lead consistency, edge quantization, federated DP accounting, FHIR R4 export, drift/fairness monitoring, Flask API v2, and all legacy regression contracts.
 
 ---
 
-## 🚀 Deployment (Render)
+## 🌐 Deployment (Render)
 
-1. Push code to GitHub
-2. Go to Render → New Web Service
-3. Connect repository
-4. Set:
-
-Build Command:
-
-```
-pip install -r requirements.txt
-```
-
-Start Command (one worker keeps a single copy of the CNN in memory):
-
+Start Command (single worker keeps one copy of TensorFlow CNN in memory):
 ```
 gunicorn --bind 0.0.0.0:$PORT --workers 1 --timeout 120 app:app
 ```
-
-5. Deploy
-
----
-
-## 🧠 How It Works
-
-1. Upload ECG CSV file
-2. Preprocessing:
-
-   * Normalize signal
-   * Use the first 400 normalized samples for the CNN
-3. CNN Model:
-
-   * Predict Normal / Abnormal
-4. Signal Processing:
-
-   * Detect peaks (SciPy)
-   * Estimate heart rate from peak intervals across the upload, assuming 360 samples per second. Recordings at other rates produce a mis-scaled BPM estimate.
-5. Output:
-
-   * Prediction + Confidence
-   * ECG waveform graph of the first 500 samples
-
----
-
-## 📊 Model Details
-
-* Model: Convolutional Neural Network (CNN)
-* Input: ECG signal segment
-* Output: Binary classification
-* Dataset: MIT-BIH Arrhythmia Dataset
-
----
-
-## ⚠️ Limitations
-
-* Free hosting may be slow (cold start)
-* High memory usage due to TensorFlow
-* Not intended for medical diagnosis
+Live demo: https://cardiosense-ai-i.onrender.com
 
 ---
 
 ## 👨‍💻 Author
 
-**Ayush Tiwari**
-ECE + AI | IIT Guwahati
+**Ayush Tiwari** — ECE + AI | IIT Guwahati
 
 ---
 
-## 📌 Future Improvements
-
-* Real-time ECG monitoring
-* Mobile app integration
-* Lightweight model optimization
-* Multi-class arrhythmia detection
-
----
-
-## ⭐ Acknowledgements
-
-* MIT-BIH ECG Database
-* TensorFlow & Keras
-* SciPy Signal Processing
-
----
-
-## 🚀 Live Demo
-👉 https://cardiosense-ai-i.onrender.com
-
-CSV recordings are limited to 216,000 samples (10 minutes at 360 Hz), in addition to the 10 MB request limit.
-
-CSV lead selection prefers `MLII`, then one labeled `ECG`, `signal`, or `amplitude` column. If none of those names matches, the parser uses the only named column that is not a recognized time or sample index. If several other columns remain, name the desired lead explicitly. Always include a header row.
+## 📄 Governance
+- [`SECURITY.md`](SECURITY.md) · [`PRIVACY.md`](PRIVACY.md) · [`MODEL_CARD.md`](MODEL_CARD.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`CITATION.cff`](CITATION.cff)

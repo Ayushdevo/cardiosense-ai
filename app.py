@@ -50,10 +50,18 @@ model = tf.keras.models.load_model(
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = DEFAULT_CONFIG.max_upload_bytes
 
-from cardiosense.web import DASHBOARD_HTML, create_api_v2_blueprint
+from cardiosense.web import DASHBOARD_HTML, create_api_v2_blueprint, create_api_v3_blueprint
 
 app.register_blueprint(
     create_api_v2_blueprint(
+        predict_fn=lambda batch: model.predict(batch, verbose=0),
+        window_length=model.input_shape[1],
+        sampling_rate_hz=DEFAULT_CONFIG.sampling_rate_hz,
+        decision_threshold=DEFAULT_CONFIG.decision_threshold,
+    )
+)
+app.register_blueprint(
+    create_api_v3_blueprint(
         predict_fn=lambda batch: model.predict(batch, verbose=0),
         window_length=model.input_shape[1],
         sampling_rate_hz=DEFAULT_CONFIG.sampling_rate_hz,

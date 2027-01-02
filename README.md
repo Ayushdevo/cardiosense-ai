@@ -61,9 +61,8 @@ docker run -p 8000:8000 cardiosense-ai:v2
 ```bash
 # 1. Generate synthetic ECG (no personal data)
 python scripts/generate_demo_csv.py demo.csv
-
-# 2. Run basic CSV preflight
-python -m scripts.check_ecg_csv demo.csv --json
+# 2. Run basic CSV preflight (supports --sampling-rate and --json summary stats)
+python -m scripts.check_ecg_csv demo.csv --sampling-rate 360 --json
 
 # 3. Run full v2 analysis pipeline (with XAI + FHIR R4 bundle)
 python -m scripts.analyze_ecg_cli demo.csv --no-model --include-xai --include-fhir
@@ -95,7 +94,7 @@ Legacy endpoints remain 100% backwards-compatible:
 - `GET /` — Classic HTML upload form
 - `POST /analyze` — HTML analysis response
 - `POST /api/analyze` — JSON response (`result`, `confidence`, `heart_rate`, `advice`, `plot`)
-- `GET /api/health` — Health & model status
+- `GET /api/health` — Returns `{"status": "ok", "model_loaded": true}` when ready
 
 New **v2 API endpoints**:
 - `GET /api/v2/capabilities`
@@ -108,9 +107,16 @@ New **v2 API endpoints**:
 
 ---
 
+## 🔧 Configuration
+
+Shared defaults live in `config.py` (`CardioSenseConfig` / `DEFAULT_CONFIG`), including sampling rate (`360.0` Hz), sample limits (`400`–`216000`), max upload size (`10` MB), decision threshold (`0.5`), peak detection parameters, and plot styling. `config.load_config()` accepts `CARDIOSENSE_*` environment overrides (`CARDIOSENSE_SAMPLING_RATE_HZ`, `CARDIOSENSE_MAX_SAMPLES`, `CARDIOSENSE_MIN_SAMPLES`, `CARDIOSENSE_MAX_UPLOAD_BYTES`, `CARDIOSENSE_DECISION_THRESHOLD`, `CARDIOSENSE_PEAK_DISTANCE`, `CARDIOSENSE_PEAK_HEIGHT`, `CARDIOSENSE_PLOT_WINDOW_SAMPLES`, `CARDIOSENSE_HOST`, `PORT`, `CARDIOSENSE_FORCE_CPU`, and `TF_CPP_MIN_LOG_LEVEL`).
+
+---
+
 ## ✅ Tests & CI
 
 ```bash
+pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
